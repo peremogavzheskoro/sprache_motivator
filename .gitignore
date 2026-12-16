@@ -41,8 +41,7 @@ logs/
 *.db
 *.sqlite
 
-# Docker
-.dockerignore
+# Docker build exclusions are tracked in .dockerignore.
 
 # OS
 .DS_Store
@@ -50,3 +49,5 @@ Thumbs.db
 
 # YouTube cookies (sensitive — never commit!)
 cookies/*.txt
+voice_cache/
+credentials/

@@ -38,6 +38,7 @@ services:
       - .env
     environment:
       - LANGUAGETOOL_URL=http://languagetool:8010
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/credentials/google-tts.json
       # Optional: enable automatic routing/HTTPS via nginx-proxy + nginx-proxy-acme
       # Set WEBAPP_HOST and LETSENCRYPT_EMAIL in environment (GitHub Actions/.env)
       - VIRTUAL_HOST=${WEBAPP_HOST:-}
@@ -52,10 +53,13 @@ services:
     volumes:
       - ./logs:/app/logs
       - ./cookies:/app/cookies:ro
+      - ./credentials:/app/credentials:ro
+      - voice_cache:/app/voice_cache
     restart: unless-stopped
 
 volumes:
   redis_data:
+  voice_cache:
 
 networks:
   nginx-proxy:

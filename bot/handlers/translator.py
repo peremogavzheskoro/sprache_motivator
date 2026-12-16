@@ -4,15 +4,23 @@ from aiogram.filters import StateFilter
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 
-from bot.models.database import UserStatus, async_session_maker
+from bot.models.database import UserStatus, WorkMode, async_session_maker
 from bot.services.database_service import UserService, WordService, TranslationHistoryService
 from bot.services.translation_service import translation_service
 from bot.locales.texts import get_text
-from bot.utils.keyboards import get_translator_keyboard, get_main_menu_keyboard
+from bot.utils.keyboards import (
+    get_main_menu_button_texts,
+    get_main_menu_keyboard,
+    get_translator_button_texts,
+    get_translator_keyboard,
+)
 from bot.handlers.admin import is_admin
 
 
 router = Router()
+
+TRANSLATOR_BUTTON_TEXTS = get_translator_button_texts()
+MAIN_MENU_BUTTON_TEXTS = get_main_menu_button_texts()
 
 
 class TranslatorStates(StatesGroup):
@@ -20,10 +28,7 @@ class TranslatorStates(StatesGroup):
     show_translation = State()
 
 
-@router.message(F.text.in_([
-    "📖 Переводчик", "📖 Перекладач", 
-    "📖 Переводчик (подписка)", "📖 Перекладач (підписка)"
-]))
+@router.message(F.text.in_(TRANSLATOR_BUTTON_TEXTS))
 async def translator_mode(message: Message, state: FSMContext):
     """Activate translator mode"""
     # Clear any previous state (FSM and Redis)
@@ -39,20 +44,15 @@ async def translator_mode(message: Message, state: FSMContext):
         
         lang = user.interface_language.value
         
-        # Admins have unrestricted access
+        # The translator is paid per request, so only admins keep it.
         if not is_admin(message.from_user.id):
-            # Check subscription status (translator requires subscription)
-            if not user.subscription_active:
-                from bot.config import settings
-                payment_link = settings.STRIPE_PAYMENT_LINK or "Contact admin for payment"
-                admin_contact = settings.ADMIN_CONTACT
-                await message.answer(
-                    get_text(lang, "translator_subscription_required", 
-                            payment_link=payment_link,
-                            admin_contact=admin_contact)
-                )
-                return
-        
+            await message.answer(
+                get_text(lang, "translator_unavailable"),
+                reply_markup=get_main_menu_keyboard(user),
+            )
+            return
+
+        await UserService.update_user(session, user, work_mode=WorkMode.TRANSLATOR)
         await message.answer(get_text(lang, "translator_mode"))
         await state.set_state(TranslatorStates.waiting_for_text)
         await state.update_data(user_id=user.id, lang=lang, learning_lang=user.learning_language.value)
@@ -60,18 +60,7 @@ async def translator_mode(message: Message, state: FSMContext):
 
 @router.message(
     TranslatorStates.waiting_for_text,
-    ~F.text.in_([
-        "📖 Переводчик", "📖 Перекладач",
-        "🎯 Ежедневный тренажёр", "🎯 Щоденний тренажер",
-        "⚙️ Настройки", "⚙️ Налаштування",
-        "📊 Статистика", "📊 Статистика",
-        "💾 Сохранённые слова", "💾 Збережені слова",
-        "🔙 Главное меню", "🔙 Головне меню",
-        "⚡️ Експрес тренажер", "⚡️ Экспресс тренажёр",
-        "👥 Друзья", "👥 Друзі",
-        "📊 Мой прогресс", "📊 Мій прогрес",
-        "💬 Техподдержка", "💬 Техпідтримка"
-    ])
+    ~F.text.in_(MAIN_MENU_BUTTON_TEXTS)
 )
 async def process_translation(message: Message, state: FSMContext):
     """Process translation request"""
@@ -124,25 +113,19 @@ async def process_translation(message: Message, state: FSMContext):
     if text in ["💾 Сохранённые слова", "💾 Збережені слова"]:
         # Import lazily to avoid circular imports
         from bot.handlers.translator import show_saved_words
-        return await show_saved_words(message)
+        return await show_saved_words(message, state)
     
     async with async_session_maker() as session:
         user = await UserService.get_or_create_user(session, message.from_user.id)
         
-        # Admins have unrestricted access
+        # The translator is paid per request, so only admins keep it.
         if not is_admin(message.from_user.id):
-            # Check subscription status (translator requires subscription)
-            if not user.subscription_active:
-                from bot.config import settings
-                payment_link = settings.STRIPE_PAYMENT_LINK or "Contact admin for payment"
-                admin_contact = settings.ADMIN_CONTACT
-                await message.answer(
-                    get_text(lang, "translator_subscription_required", 
-                            payment_link=payment_link,
-                            admin_contact=admin_contact)
-                )
-                await state.clear()
-                return
+            await message.answer(
+                get_text(lang, "translator_unavailable"),
+                reply_markup=get_main_menu_keyboard(user),
+            )
+            await state.clear()
+            return
         
         try:
             # Detect source and target languages
@@ -206,6 +189,14 @@ async def save_word(callback: CallbackQuery, state: FSMContext):
     """Save word to user's collection"""
     data = await state.get_data()
     lang = data.get("lang", "ru")
+    original = data.get("last_original")
+    translation = data.get("last_translation")
+    source_lang = data.get("last_source")
+    target_lang = data.get("last_target")
+
+    if not all(isinstance(value, str) and value for value in (original, translation, source_lang, target_lang)):
+        await callback.answer(get_text(lang, "translator_nothing_to_save"), show_alert=True)
+        return
     
     async with async_session_maker() as session:
         user = await UserService.get_or_create_user(session, callback.from_user.id)
@@ -213,10 +204,10 @@ async def save_word(callback: CallbackQuery, state: FSMContext):
         await WordService.save_word(
             session,
             user.id,
-            data.get("last_original"),
-            data.get("last_translation"),
-            data.get("last_source"),
-            data.get("last_target")
+            original,
+            translation,
+            source_lang,
+            target_lang,
         )
         
         await callback.answer(get_text(lang, "word_saved"), show_alert=True)
@@ -230,8 +221,12 @@ async def save_word(callback: CallbackQuery, state: FSMContext):
 @router.message(F.text.in_([
     "💾 Сохранённые слова", "💾 Збережені слова"
 ]))
-async def show_saved_words(message: Message):
+async def show_saved_words(message: Message, state: FSMContext):
     """Show user's saved words"""
+    await state.clear()
+    from bot.services.redis_service import redis_service
+    await redis_service.clear_user_state(message.from_user.id)
+
     async with async_session_maker() as session:
         user = await UserService.get_or_create_user(session, message.from_user.id)
         

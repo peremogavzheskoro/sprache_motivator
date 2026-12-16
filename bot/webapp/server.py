@@ -237,6 +237,7 @@ async def serve_flashcards_app(request: web.Request) -> web.Response:
         replacements={
             "__FLASHCARDS_CSS_VERSION__": get_asset_version(STATIC_DIR / "css" / "flashcards.css"),
             "__FLASHCARDS_JS_VERSION__": get_asset_version(STATIC_DIR / "js" / "flashcards.js"),
+            "__VOICE_JS_VERSION__": get_asset_version(STATIC_DIR / "js" / "flashcards_voice.js"),
         },
     )
 
@@ -425,8 +426,12 @@ async def get_global_session(request: web.Request) -> web.Response:
         raise web.HTTPServiceUnavailable(text="Database unavailable")
 
     try:
-        cards = await get_due_session_cards(user_id)
-        return web.json_response({"cards": cards})
+        overview = await flashcards_service.get_user_flashcards_overview(user_id)
+        return web.json_response(serialize_mongo_value({
+            "cards": flashcards_service.build_today_session_cards(overview),
+            "dashboard": flashcards_service.serialize_flashcard_overview(overview),
+            "session_id": overview.get("session_id"),
+        }))
     except Exception as e:
         logger.error(f"Error getting flashcards session cards: {e}")
         raise web.HTTPInternalServerError(text="Failed to get session cards")
@@ -450,11 +455,21 @@ async def review_global_session_card(request: web.Request) -> web.Response:
         if not card_id or result not in {"know", "dontknow"}:
             raise web.HTTPBadRequest(text="card_id and valid result are required")
         try:
-            await flashcards_service.review_session_card(user_id, card_id, result)
+            from bot.services.flashcards_daily_service import AssignmentConflict
+            await flashcards_service.review_session_card(
+                user_id, card_id, result, session_id=data.get("session_id"), attempt=data.get("attempt"),
+            )
+        except AssignmentConflict as exc:
+            return web.json_response({"error": exc.code, "refresh_session": True}, status=409)
         except LookupError as exc:
             raise web.HTTPNotFound(text=str(exc)) from exc
 
-        return web.json_response({"success": True})
+        overview = await flashcards_service.get_user_flashcards_overview(user_id)
+        return web.json_response(serialize_mongo_value({
+            "success": True, "session_id": overview.get("session_id"),
+            "cards": flashcards_service.build_today_session_cards(overview),
+            "dashboard": flashcards_service.serialize_flashcard_overview(overview),
+        }))
 
     except web.HTTPException:
         raise
@@ -1032,6 +1047,8 @@ def create_webapp_routes() -> web.Application:
     
     # API routes
     app.router.add_get('/api/flashcards/user/lang', get_user_lang)
+    from bot.webapp.voice_routes import install_voice_routes
+    install_voice_routes(app, get_user_id_from_request)
     app.router.add_get('/api/flashcards/dashboard', get_dashboard)
     app.router.add_get('/api/flashcards/session', get_global_session)
     app.router.add_post('/api/flashcards/session/review', review_global_session_card)

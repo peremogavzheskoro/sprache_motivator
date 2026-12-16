@@ -167,9 +167,23 @@ class SchedulerService:
 
     def _build_flashcards_reminder_text(self, lang: str, overview: dict) -> str:
         active_set = overview.get("active_set")
+        if overview.get("learning_version", 0) >= 3:
+            if lang == "uk":
+                title, deck, progress, review, optional = (
+                    "🎴 Картки на сьогодні", "Колода дня", "Закріплено", "Повторення", "за бажанням")
+                none = "нових слів немає"
+            else:
+                title, deck, progress, review, optional = (
+                    "🎴 Карточки на сегодня", "Колода дня", "Закреплено", "Повторение", "по желанию")
+                none = "новых слов нет"
+            return "\n".join([
+                title, "", f"{deck}: {active_set['name'] if active_set else none}",
+                f"{progress}: {overview['learning_completed']} / {overview['learning_total']}",
+                f"{review}: {overview['review_remaining']} ({optional})",
+            ])
         next_set = overview.get("next_set")
         if lang == "uk":
-            active_label = "Активна колода"
+            active_label = "Колода дня"
             next_label = "Наступна колода"
             due_label = "Повторити сьогодні"
             new_label = "Нові сьогодні"
@@ -177,7 +191,7 @@ class SchedulerService:
             no_active = "поки немає"
             blocked_line = "Нова колода відкриється завтра."
         else:
-            active_label = "Активная колода"
+            active_label = "Колода дня"
             next_label = "Следующая колода"
             due_label = "Повторить сегодня"
             new_label = "Новые сегодня"
@@ -193,38 +207,11 @@ class SchedulerService:
             f"🔁 {due_label}: {overview.get('today_due_count', 0)}",
             f"🆕 {new_label}: {overview.get('today_new_count', 0)}",
         ]
-        if overview.get("activation_blocked_today"):
-            lines.extend(["", blocked_line])
-        return "\n".join(lines)
-
-    def _build_flashcards_reminder_text_active_only(self, lang: str, overview: dict) -> str:
-        active_set = overview.get("active_set")
-        next_set = overview.get("next_set")
-        if lang == "uk":
-            active_label = "Активна колода"
-            next_label = "Наступна колода"
-            due_label = "Повтори в активній"
-            new_label = "Нові сьогодні"
-            title = "🗂 Картки на сьогодні"
-            no_active = "поки немає"
-            blocked_line = "Нова колода відкриється завтра."
-        else:
-            active_label = "Активная колода"
-            next_label = "Следующая колода"
-            due_label = "Повторы в активной"
-            new_label = "Новые сегодня"
-            title = "🗂 Карточки на сегодня"
-            no_active = "пока нет"
-            blocked_line = "Новая колода откроется завтра."
-
-        lines = [
-            title,
-            "",
-            f"{active_label}: {active_set['name'] if active_set else no_active}",
-            f"{next_label}: {next_set['name'] if next_set else '—'}",
-            f"🔁 {due_label}: {overview.get('today_due_count', 0)}",
-            f"🆕 {new_label}: {overview.get('today_new_count', 0)}",
-        ]
+        if overview.get("calendar_mode"):
+            learning_label = "У навчанні" if lang == "uk" else "В обучении"
+            progress_label = "Закріплено сьогодні" if lang == "uk" else "Закреплено сегодня"
+            lines.append(f"{learning_label}: {overview.get('today_learning_count', 0)}")
+            lines.append(f"{progress_label}: {overview.get('completed_cards', 0)} / {overview.get('total_cards', 0)}")
         if overview.get("activation_blocked_today"):
             lines.extend(["", blocked_line])
         return "\n".join(lines)
@@ -246,11 +233,11 @@ class SchedulerService:
             user.telegram_id,
             user_doc=user._doc,
         )
-        if overview["today_due_count"] <= 0 and overview["today_new_count"] <= 0:
+        if overview.get("remaining_cards", overview["today_due_count"] + overview["today_new_count"]) <= 0:
             return
 
         lang = user.interface_language.value
-        text = self._build_flashcards_reminder_text_active_only(lang, overview)
+        text = self._build_flashcards_reminder_text(lang, overview)
         reply_markup = get_flashcards_menu_keyboard(lang, settings.WEBAPP_URL) if settings.WEBAPP_URL else None
         await self.bot.send_message(user.telegram_id, text, reply_markup=reply_markup)
         await UserService.update_user(

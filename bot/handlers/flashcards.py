@@ -2,23 +2,26 @@ from aiogram import Router, F
 from aiogram.types import Message, CallbackQuery
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
+from aiogram.filters import StateFilter
 from datetime import datetime, timezone
 from bson import ObjectId
 
 from bot.config import settings
 from bot.models.database import UserStatus, async_session_maker
 from bot.services.database_service import UserService
-from bot.services import mongo_service
+from bot.services import mongo_service, starter_decks
 from bot.locales.texts import get_text
 from bot.utils.keyboards import (
     get_flashcards_menu_keyboard,
     get_flashcard_sets_keyboard,
     get_flashcard_set_keyboard,
     get_flashcard_view_keyboard,
-    get_delete_set_confirm_keyboard
+    get_delete_set_confirm_keyboard,
+    get_main_menu_button_texts,
 )
 
 router = Router()
+MAIN_MENU_BUTTON_TEXTS = get_main_menu_button_texts()
 
 
 class FlashcardStates(StatesGroup):
@@ -46,7 +49,8 @@ async def flashcards_menu(message: Message, state: FSMContext):
         
         # Check if Mini App is configured
         webapp_url = settings.WEBAPP_URL
-        await message.answer(text, reply_markup=get_flashcards_menu_keyboard(lang, webapp_url))
+        offer = await _offer_starter_decks(user)
+        await message.answer(text, parse_mode="HTML", reply_markup=get_flashcards_menu_keyboard(lang, webapp_url, offer))
 
 
 @router.callback_query(F.data == "flashcards_menu")
@@ -61,8 +65,43 @@ async def flashcards_menu_callback(callback: CallbackQuery, state: FSMContext):
         
         # Check if Mini App is configured
         webapp_url = settings.WEBAPP_URL
-        await callback.message.edit_text(text, reply_markup=get_flashcards_menu_keyboard(lang, webapp_url))
+        offer = await _offer_starter_decks(user)
+        await callback.message.edit_text(text, parse_mode="HTML", reply_markup=get_flashcards_menu_keyboard(lang, webapp_url, offer))
         await callback.answer()
+
+
+async def _offer_starter_decks(user) -> bool:
+    try:
+        return not await starter_decks.has_starter_decks(user.telegram_id, user.learning_language.value)
+    except Exception:
+        return False
+
+
+@router.callback_query(F.data == "fc_add_starter")
+async def add_starter_decks(callback: CallbackQuery):
+    """Add the ready-made beginner decks for the user's learning language."""
+    async with async_session_maker() as session:
+        user = await UserService.get_or_create_user(session, callback.from_user.id)
+    if user.status != UserStatus.APPROVED:
+        await callback.answer()
+        return
+    lang = user.interface_language.value
+    try:
+        decks = await starter_decks.add_starter_decks(
+            user.telegram_id, user.learning_language.value, lang
+        )
+    except Exception:
+        await callback.answer(get_text(lang, "error"), show_alert=True)
+        return
+
+    if not decks:
+        await callback.answer(get_text(lang, "fc_starter_exists"), show_alert=True)
+        return
+    await callback.answer()
+    await callback.message.edit_text(
+        get_text(lang, "fc_starter_added", decks=decks),
+        reply_markup=get_flashcards_menu_keyboard(lang, settings.WEBAPP_URL, False),
+    )
 
 
 @router.callback_query(F.data == "flashcards_my_sets")
@@ -111,7 +150,11 @@ async def create_set_start(callback: CallbackQuery, state: FSMContext):
         await callback.answer()
 
 
-@router.message(FlashcardStates.creating_set)
+@router.message(
+    FlashcardStates.creating_set,
+    F.text,
+    ~F.text.in_(MAIN_MENU_BUTTON_TEXTS),
+)
 async def create_set_finish(message: Message, state: FSMContext):
     """Finish creating a flashcard set"""
     async with async_session_maker() as session:
@@ -124,6 +167,9 @@ async def create_set_finish(message: Message, state: FSMContext):
             return
         
         set_name = message.text.strip()
+        if not set_name:
+            await message.answer(get_text(lang, "flashcards_text_required"))
+            return
         
         # Create the set
         set_doc = {
@@ -220,21 +266,34 @@ async def add_card_start(callback: CallbackQuery, state: FSMContext):
             await callback.answer(get_text(lang, "error"), show_alert=True)
 
 
-@router.message(FlashcardStates.adding_card_front)
+@router.message(
+    FlashcardStates.adding_card_front,
+    F.text,
+    ~F.text.in_(MAIN_MENU_BUTTON_TEXTS),
+)
 async def add_card_front(message: Message, state: FSMContext):
     """Save front side and ask for back side"""
     async with async_session_maker() as session:
         user = await UserService.get_or_create_user(session, message.from_user.id)
         lang = user.interface_language.value
         
-        await state.update_data(front_text=message.text.strip())
+        front_text = message.text.strip()
+        if not front_text:
+            await message.answer(get_text(lang, "flashcards_text_required"))
+            return
+
+        await state.update_data(front_text=front_text)
         await state.set_state(FlashcardStates.adding_card_back)
         
         text = get_text(lang, "flashcards_enter_back")
         await message.answer(text)
 
 
-@router.message(FlashcardStates.adding_card_back)
+@router.message(
+    FlashcardStates.adding_card_back,
+    F.text,
+    ~F.text.in_(MAIN_MENU_BUTTON_TEXTS),
+)
 async def add_card_back(message: Message, state: FSMContext):
     """Save back side and ask for example sentence"""
     async with async_session_maker() as session:
@@ -251,6 +310,10 @@ async def add_card_back(message: Message, state: FSMContext):
         front_text = data.get("front_text")
         back_text = message.text.strip()
 
+        if not back_text:
+            await message.answer(get_text(lang, "flashcards_text_required"))
+            return
+
         await state.update_data(back_text=back_text)
         await state.set_state(FlashcardStates.adding_card_example)
 
@@ -258,7 +321,11 @@ async def add_card_back(message: Message, state: FSMContext):
         await message.answer(text)
 
 
-@router.message(FlashcardStates.adding_card_example)
+@router.message(
+    FlashcardStates.adding_card_example,
+    F.text,
+    ~F.text.in_(MAIN_MENU_BUTTON_TEXTS),
+)
 async def add_card_example(message: Message, state: FSMContext):
     """Save the complete card including example sentence"""
     async with async_session_maker() as session:
@@ -275,6 +342,10 @@ async def add_card_example(message: Message, state: FSMContext):
         front_text = data.get("front_text")
         back_text = data.get("back_text")
         example_text = message.text.strip()
+
+        if not example_text:
+            await message.answer(get_text(lang, "flashcards_text_required"))
+            return
 
         # Create the card
         card_doc = {
@@ -297,6 +368,22 @@ async def add_card_example(message: Message, state: FSMContext):
         await state.clear()
         text = get_text(lang, "flashcards_card_created")
         await message.answer(text, reply_markup=get_flashcards_menu_keyboard(lang))
+
+
+@router.message(
+    StateFilter(
+        FlashcardStates.creating_set,
+        FlashcardStates.adding_card_front,
+        FlashcardStates.adding_card_back,
+        FlashcardStates.adding_card_example,
+    ),
+    ~F.text.in_(MAIN_MENU_BUTTON_TEXTS),
+)
+async def flashcard_text_required(message: Message):
+    """Keep the current card form step when the user sends non-text content."""
+    async with async_session_maker() as session:
+        user = await UserService.get_or_create_user(session, message.from_user.id)
+        await message.answer(get_text(user.interface_language.value, "flashcards_text_required"))
 
 
 @router.callback_query(F.data.startswith("flashcards_study_"))

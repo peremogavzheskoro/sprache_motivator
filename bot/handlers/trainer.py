@@ -4,13 +4,14 @@ from aiogram.types import Message, CallbackQuery
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 
-from bot.models.database import UserStatus, DifficultyLevel, TrainerTopic, TOPIC_METADATA, LearningLanguage, async_session_maker
+from bot.models.database import UserStatus, WorkMode, DifficultyLevel, TrainerTopic, TOPIC_METADATA, LearningLanguage, async_session_maker
 from bot.services.database_service import UserService, TrainingService
 from bot.services.translation_service import translation_service
 from bot.locales.texts import get_text
 from bot.utils.keyboards import get_trainer_keyboard, get_main_menu_keyboard
 from bot.config import settings
 from bot.services import mongo_service
+from bot.services import usage_limits
 from bot.handlers.admin import is_admin
 
 
@@ -49,6 +50,7 @@ async def trainer_menu(message: Message, state: FSMContext):
             return
         
         lang = user.interface_language.value
+        await UserService.update_user(session, user, work_mode=WorkMode.DAILY_TRAINER)
         
         # Trainer is free for all approved users - no subscription check needed
         
@@ -69,7 +71,7 @@ async def trainer_menu(message: Message, state: FSMContext):
         else:
             text = get_text(lang, "trainer_menu")
         
-        await message.answer(text, reply_markup=get_trainer_keyboard(user))
+        await message.answer(text, parse_mode="HTML", reply_markup=get_trainer_keyboard(user))
 
 
 @router.message(F.text.in_([
@@ -260,7 +262,7 @@ async def back_to_trainer_menu(callback: CallbackQuery):
         else:
             text = get_text(lang, "trainer_menu")
         
-        await callback.message.edit_text(text, reply_markup=get_trainer_keyboard(user))
+        await callback.message.edit_text(text, parse_mode="HTML", reply_markup=get_trainer_keyboard(user))
     
     await callback.answer()
 
@@ -575,6 +577,10 @@ async def send_training_task(bot, user_id: int):
         
         if not user.daily_trainer_enabled or user.status != UserStatus.APPROVED:
             return
+
+        if not await usage_limits.try_consume_trainer_sentence(user):
+            # Daily GPT budget for this user is spent; skip silently, scheduler retries tomorrow.
+            return
         
         lang = user.interface_language.value
         learning_lang = user.learning_language.value
@@ -609,21 +615,25 @@ async def send_training_task(bot, user_id: int):
             tasks_sent = total_tasks
         
         # Generate sentence (passing user_id to avoid mastered sentences)
-        sentence = await translation_service.generate_sentence(
-            difficulty.value,
-            learning_lang,
-            lang,
-            topic,
-            user_id=user.id
-        )
-        
-        # Get expected translation
-        expected_translation, _ = await translation_service.translate(
-            sentence,
-            lang,
-            learning_lang,
-            None  # Don't count tokens for system-generated tasks
-        )
+        try:
+            sentence = await translation_service.generate_sentence(
+                difficulty.value,
+                learning_lang,
+                lang,
+                topic,
+                user_id=user.id
+            )
+
+            # Get expected translation
+            expected_translation, _ = await translation_service.translate(
+                sentence,
+                lang,
+                learning_lang,
+                None  # Don't count tokens for system-generated tasks
+            )
+        except Exception:
+            await usage_limits.release_trainer_sentence(user)
+            raise
         
         # Get topic metadata for display
         from bot.models.database import TOPIC_METADATA

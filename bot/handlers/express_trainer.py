@@ -4,7 +4,7 @@ from aiogram.types import Message, CallbackQuery
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 
-from bot.models.database import UserStatus, DifficultyLevel, TrainerTopic, TOPIC_METADATA, LearningLanguage, async_session_maker
+from bot.models.database import UserStatus, WorkMode, DifficultyLevel, TrainerTopic, TOPIC_METADATA, LearningLanguage, async_session_maker
 from bot.services.database_service import UserService, TrainingService
 from bot.services.translation_service import translation_service
 from bot.locales.texts import get_text
@@ -19,6 +19,7 @@ from bot.utils.keyboards import (
 from bot.config import settings
 from bot.services import mongo_service
 from bot.services.redis_service import redis_service
+from bot.services import usage_limits
 import random
 from bson import ObjectId
 from bson.errors import InvalidId
@@ -40,6 +41,15 @@ class ExpressTrainerStates(StatesGroup):
     waiting_for_answer = State()
 
 
+async def _express_menu_text(user, lang: str) -> str:
+    return get_text(
+        lang,
+        "express_trainer_menu",
+        remaining=await usage_limits.remaining_trainer_sentences(user),
+        limit=usage_limits.trainer_daily_limit(),
+    )
+
+
 @router.message(F.text.in_([
     "⚡️ Експрес тренажер", "⚡️ Экспресс тренажёр"
 ]))
@@ -56,11 +66,12 @@ async def express_trainer_menu(message: Message, state: FSMContext):
             return
         
         lang = user.interface_language.value
+        await UserService.update_user(session, user, work_mode=WorkMode.EXPRESS_TRAINER)
         
         # Express trainer is free for all approved users - no subscription check needed
-        text = get_text(lang, "express_trainer_menu")
+        text = await _express_menu_text(user, lang)
         
-        await message.answer(text, reply_markup=get_express_trainer_keyboard(lang))
+        await message.answer(text, parse_mode="HTML", reply_markup=get_express_trainer_keyboard(lang))
 
 
 @router.callback_query(F.data == "express_start")
@@ -116,9 +127,9 @@ async def back_to_express_menu(callback: CallbackQuery):
         user = await UserService.get_or_create_user(session, callback.from_user.id)
         lang = user.interface_language.value
         
-        text = get_text(lang, "express_trainer_menu")
+        text = await _express_menu_text(user, lang)
         
-        await callback.message.edit_text(text, reply_markup=get_express_trainer_keyboard(lang))
+        await callback.message.edit_text(text, parse_mode="HTML", reply_markup=get_express_trainer_keyboard(lang))
     
     await callback.answer()
 
@@ -269,6 +280,13 @@ async def send_express_task(user_id: int, bot, chat_id: int):
             return
         
         lang = user.interface_language.value
+        if not await usage_limits.try_consume_trainer_sentence(user):
+            await redis_service.clear_user_state(user_id)
+            await bot.send_message(
+                chat_id,
+                get_text(lang, "trainer_limit_reached", limit=usage_limits.trainer_daily_limit()),
+            )
+            return
         learning_lang = user.learning_language.value
         difficulty = user.difficulty_level or DifficultyLevel.A2
         topic = user.express_trainer_topic or TrainerTopic.RANDOM
@@ -292,21 +310,25 @@ async def send_express_task(user_id: int, bot, chat_id: int):
                     topic = random.choice(level_topics)
         
         # Generate sentence (passing user_id to avoid mastered sentences)
-        sentence = await translation_service.generate_sentence(
-            difficulty.value,
-            learning_lang,
-            lang,
-            topic,
-            user_id=user.id
-        )
-        
-        # Get expected translation
-        expected_translation, _ = await translation_service.translate(
-            sentence,
-            lang,
-            learning_lang,
-            None  # Don't count tokens for system-generated tasks
-        )
+        try:
+            sentence = await translation_service.generate_sentence(
+                difficulty.value,
+                learning_lang,
+                lang,
+                topic,
+                user_id=user.id
+            )
+
+            # Get expected translation
+            expected_translation, _ = await translation_service.translate(
+                sentence,
+                lang,
+                learning_lang,
+                None  # Don't count tokens for system-generated tasks
+            )
+        except Exception:
+            await usage_limits.release_trainer_sentence(user)
+            raise
         
         # Get topic metadata for display
         topic_metadata = TOPIC_METADATA.get(topic, {"level": difficulty.value, "number": 0})

@@ -2,15 +2,22 @@ from aiogram import Router, F
 from aiogram.types import Message, CallbackQuery
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
+from aiogram.filters import StateFilter
 
 from bot.models.database import UserStatus, async_session_maker
 from bot.services.database_service import UserService
 from bot.services import mongo_service
 from bot.locales.texts import get_text
-from bot.utils.keyboards import get_friends_menu_keyboard, get_friend_list_keyboard, get_pending_requests_keyboard
+from bot.utils.keyboards import (
+    get_friends_menu_keyboard,
+    get_friend_list_keyboard,
+    get_main_menu_button_texts,
+    get_pending_requests_keyboard,
+)
 
 
 router = Router()
+MAIN_MENU_BUTTON_TEXTS = get_main_menu_button_texts()
 
 
 class FriendsStates(StatesGroup):
@@ -143,7 +150,11 @@ async def add_friend_prompt(callback: CallbackQuery, state: FSMContext):
     await callback.answer()
 
 
-@router.message(FriendsStates.waiting_for_friend_id)
+@router.message(
+    FriendsStates.waiting_for_friend_id,
+    F.text,
+    ~F.text.in_(MAIN_MENU_BUTTON_TEXTS),
+)
 async def process_add_friend(message: Message, state: FSMContext):
     """Process friend addition"""
     # Check if user has an active training session - training takes priority
@@ -217,11 +228,10 @@ async def process_add_friend(message: Message, state: FSMContext):
             await state.clear()
             return
         
-        # Check if friend exists in the system (only if not already fetched by username)
+        # Check if friend exists in the system without creating a pending profile.
         if not friend:
-            try:
-                friend = await UserService.get_or_create_user(session, friend_id)
-            except Exception:
+            friend = await UserService.get_user_by_telegram_id(session, friend_id)
+            if not friend:
                 await message.answer(
                     get_text(lang, "friend_not_found"),
                     reply_markup=get_friends_menu_keyboard(lang)
@@ -273,6 +283,17 @@ async def process_add_friend(message: Message, state: FSMContext):
             )
         
         await state.clear()
+
+
+@router.message(
+    StateFilter(FriendsStates.waiting_for_friend_id),
+    ~F.text.in_(MAIN_MENU_BUTTON_TEXTS),
+)
+async def friend_identifier_required(message: Message):
+    """Keep the add-friend form open for non-text input."""
+    async with async_session_maker() as session:
+        user = await UserService.get_or_create_user(session, message.from_user.id)
+        await message.answer(get_text(user.interface_language.value, "friend_identifier_required"))
 
 
 @router.callback_query(F.data == "friends_remove")

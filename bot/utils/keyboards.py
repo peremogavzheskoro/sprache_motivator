@@ -5,6 +5,80 @@ from bot.locales.texts import get_text
 from typing import Any, Optional
 
 
+INTERFACE_LANGUAGES = ("uk", "ru")
+# Main menu for every user, in display order (two buttons per row).
+USER_MENU_BUTTON_KEYS = (
+    "btn_flashcards",
+    "btn_express_trainer",
+    "btn_daily_trainer",
+    "btn_subtitle_trainer",
+    "btn_my_progress",
+    "btn_saved_words",
+    "btn_friends",
+    "btn_settings",
+    "btn_help",
+    "btn_support",
+)
+# The translator costs money per request, so only admins see it.
+ADMIN_ONLY_MENU_BUTTON_KEYS = ("btn_translator",)
+# Every label that is a navigation button (used to keep them out of answer handlers).
+MAIN_MENU_BUTTON_KEYS = (*USER_MENU_BUTTON_KEYS, *ADMIN_ONLY_MENU_BUTTON_KEYS)
+ADMIN_MAIN_MENU_BUTTON_KEY = "btn_admin"
+ADMIN_MENU_BUTTON_KEYS = (
+    "btn_pending_users",
+    "btn_user_stats",
+    "btn_broadcast",
+    "btn_user_rating",
+    "btn_user_access",
+    "btn_back",
+)
+
+
+def get_button_texts(*keys: str) -> tuple[str, ...]:
+    """Return every localized label for the supplied reply-keyboard buttons."""
+    return tuple(
+        dict.fromkeys(
+            get_text(lang, key)
+            for lang in INTERFACE_LANGUAGES
+            for key in keys
+        )
+    )
+
+
+def get_translator_button_texts() -> tuple[str, ...]:
+    """Include labels from keyboards already sent before the subscription suffix."""
+    return tuple(
+        dict.fromkeys(
+            (
+                *get_button_texts("btn_translator"),
+                "📖 Переводчик", "📖 Перекладач",
+                "📖 Переводчик (подписка)", "📖 Перекладач (підписка)",
+            )
+        )
+    )
+
+
+def get_main_menu_button_texts() -> tuple[str, ...]:
+    """Return all main-menu navigation labels in every supported language."""
+    return tuple(
+        dict.fromkeys(
+            (
+                *get_button_texts(
+                    *MAIN_MENU_BUTTON_KEYS,
+                    ADMIN_MAIN_MENU_BUTTON_KEY,
+                    "btn_main_menu",
+                ),
+                *get_translator_button_texts(),
+            )
+        )
+    )
+
+
+def get_admin_menu_button_texts() -> tuple[str, ...]:
+    """Return all localized labels from the admin reply keyboard."""
+    return get_button_texts(*ADMIN_MENU_BUTTON_KEYS)
+
+
 def get_language_selection_keyboard() -> InlineKeyboardMarkup:
     """Keyboard for selecting interface language"""
     builder = InlineKeyboardBuilder()
@@ -18,38 +92,68 @@ def get_main_menu_keyboard(user: Any) -> ReplyKeyboardMarkup:
     """Main menu keyboard based on user language"""
     lang = user.interface_language.value
     builder = ReplyKeyboardBuilder()
-    
-    builder.button(text=get_text(lang, "btn_translator"))
-    builder.button(text=get_text(lang, "btn_daily_trainer"))
-    builder.button(text=get_text(lang, "btn_express_trainer"))
-    builder.button(text=get_text(lang, "btn_my_progress"))
-    builder.button(text=get_text(lang, "btn_flashcards"))
-    builder.button(text=get_text(lang, "btn_subtitle_trainer"))
-    builder.button(text=get_text(lang, "btn_saved_words"))
-    builder.button(text=get_text(lang, "btn_friends"))
-    builder.button(text=get_text(lang, "btn_settings"))
-    builder.button(text=get_text(lang, "btn_support"))
-    # Admins get an extra button to open admin panel
+
+    for key in USER_MENU_BUTTON_KEYS:
+        builder.button(text=get_text(lang, key))
     from bot.config import settings
     if getattr(user, "telegram_id", None) in settings.admin_id_list:
+        for key in ADMIN_ONLY_MENU_BUTTON_KEYS:
+            builder.button(text=get_text(lang, key))
         builder.button(text=get_text(lang, "btn_admin"))
 
-    # Layout: 2 columns for main feature buttons, then 1 column for support (and admin if applicable)
-    builder.adjust(2, 2, 2, 2, 2, 1, 1, 1)
+    builder.adjust(2)
     return builder.as_markup(resize_keyboard=True)
+
+
+def get_onboarding_learning_language_keyboard(lang: str) -> InlineKeyboardMarkup:
+    """First-run choice of the language to learn."""
+    builder = InlineKeyboardBuilder()
+    builder.button(text=get_text(lang, "btn_english"), callback_data="onb_learn_en")
+    builder.button(text=get_text(lang, "btn_german"), callback_data="onb_learn_de")
+    builder.adjust(2)
+    return builder.as_markup()
+
+
+def get_onboarding_done_keyboard(lang: str) -> InlineKeyboardMarkup:
+    """Call to action after onboarding: try the first sentence or read the guide."""
+    builder = InlineKeyboardBuilder()
+    builder.button(text=get_text(lang, "btn_onboarding_try"), callback_data="express_start")
+    builder.button(text=get_text(lang, "btn_help"), callback_data="help_main")
+    builder.adjust(1)
+    return builder.as_markup()
+
+
+HELP_SECTIONS = ("flashcards", "express", "daily", "video", "progress", "faq")
+
+
+def get_help_keyboard(lang: str) -> InlineKeyboardMarkup:
+    """Table of contents for the in-bot guide."""
+    builder = InlineKeyboardBuilder()
+    for section in HELP_SECTIONS:
+        builder.button(text=get_text(lang, f"btn_help_{section}"), callback_data=f"help_{section}")
+    builder.adjust(2)
+    return builder.as_markup()
+
+
+def get_help_section_keyboard(lang: str) -> InlineKeyboardMarkup:
+    builder = InlineKeyboardBuilder()
+    builder.button(text=get_text(lang, "btn_help_back"), callback_data="help_main")
+    return builder.as_markup()
+
+
+def get_new_user_admin_keyboard(user_id: Any) -> InlineKeyboardMarkup:
+    """Users get access automatically; admins can still block spam accounts."""
+    builder = InlineKeyboardBuilder()
+    builder.button(text="⛔ Block", callback_data=f"reject_{user_id}")
+    return builder.as_markup()
 
 
 def get_admin_menu_keyboard(lang: str) -> ReplyKeyboardMarkup:
     """Admin menu keyboard"""
     builder = ReplyKeyboardBuilder()
 
-    builder.button(text=get_text(lang, "btn_pending_users"))
-    builder.button(text=get_text(lang, "btn_user_stats"))
-    builder.button(text=get_text(lang, "btn_broadcast"))
-    builder.button(text=get_text(lang, "btn_user_rating"))
-    # New: manage user access (trial/30 days/unlimited)
-    builder.button(text=get_text(lang, "btn_user_access"))
-    builder.button(text=get_text(lang, "btn_back"))
+    for key in ADMIN_MENU_BUTTON_KEYS:
+        builder.button(text=get_text(lang, key))
 
     builder.adjust(2, 2, 1, 1)
     return builder.as_markup(resize_keyboard=True)
@@ -345,7 +449,11 @@ def get_express_topic_selection_keyboard(lang: str, level: str) -> InlineKeyboar
 
 
 # Flashcard keyboards
-def get_flashcards_menu_keyboard(lang: str, webapp_url: Optional[str] = None) -> InlineKeyboardMarkup:
+def get_flashcards_menu_keyboard(
+    lang: str,
+    webapp_url: Optional[str] = None,
+    offer_starter_decks: bool = False,
+) -> InlineKeyboardMarkup:
     """Main flashcards menu keyboard with optional Web App button"""
     builder = InlineKeyboardBuilder()
     
@@ -355,6 +463,9 @@ def get_flashcards_menu_keyboard(lang: str, webapp_url: Optional[str] = None) ->
             text=get_text(lang, "btn_open_webapp"),
             web_app=WebAppInfo(url=f"{webapp_url}/flashcards?v={int(time())}")
         )
+    if offer_starter_decks:
+        builder.button(text=get_text(lang, "btn_fc_add_starter"), callback_data="fc_add_starter")
+    builder.button(text=get_text(lang, "btn_help"), callback_data="help_flashcards")
 
     builder.adjust(1)
     return builder.as_markup()

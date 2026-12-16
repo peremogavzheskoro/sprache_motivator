@@ -27,4 +27,4 @@ async def subtitle_trainer_menu(message: Message, state: FSMContext):
         lang = user.interface_language.value
         text = get_text(lang, "subtitle_trainer_menu")
         webapp_url = settings.WEBAPP_URL
-        await message.answer(text, reply_markup=get_subtitle_trainer_keyboard(lang, webapp_url))
+        await message.answer(text, parse_mode="HTML", reply_markup=get_subtitle_trainer_keyboard(lang, webapp_url))

@@ -75,6 +75,10 @@ async def main():
     
     # Create bot and dispatcher
     bot = Bot(token=settings.BOT_TOKEN)
+
+    # Command menu and the description visitors see before pressing Start.
+    from bot.services.bot_profile import setup_bot_profile
+    await setup_bot_profile(bot)
     
     # Use RedisStorage for FSM persistence if available
     try:

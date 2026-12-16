@@ -9,7 +9,7 @@ from bot.config import settings
 from bot.locales.public_texts import PUBLIC_TEXTS
 from bot.locales.texts import LOCALES, get_text
 from bot.services import usage_limits
-from bot.services.bot_profile import PROFILE
+from bot.services.bot_profile import BOT_NAME, PROFILE, setup_bot_profile
 from bot.utils.keyboards import (
     HELP_SECTIONS,
     get_help_keyboard,
@@ -111,6 +111,37 @@ def test_bot_profile_fits_telegram_limits():
     for profile in PROFILE.values():
         assert len(profile["short_description"]) <= 120
         assert len(profile["description"]) <= 512
+
+
+class _FakeProfileBot:
+    def __init__(self, name):
+        self.name = name
+        self.renamed = []
+
+    async def get_my_name(self, language_code=None):
+        return SimpleNamespace(name=self.name)
+
+    async def set_my_name(self, name=None, language_code=None):
+        self.renamed.append(name)
+        self.name = name
+
+    async def set_my_commands(self, *args, **kwargs):
+        return True
+
+    async def set_my_short_description(self, *args, **kwargs):
+        return True
+
+    async def set_my_description(self, *args, **kwargs):
+        return True
+
+
+def test_bot_profile_sets_public_name_once():
+    bot = _FakeProfileBot("Anait Motivator 1.0")
+    asyncio.run(setup_bot_profile(bot))
+    assert bot.renamed == [BOT_NAME]
+    # setMyName is rate-limited: a restart with the right name must not call it again.
+    asyncio.run(setup_bot_profile(bot))
+    assert bot.renamed == [BOT_NAME]
 
 
 class _FakeRedis:

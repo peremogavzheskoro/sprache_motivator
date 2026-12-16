@@ -10,6 +10,10 @@ from aiogram.types import BotCommand
 
 logger = logging.getLogger(__name__)
 
+# Shown as the chat title and in the Mini App header; keep it in step with the
+# Instagram/Threads profiles (@sprache.motivator).
+BOT_NAME = "Sprache Motivator"
+
 PROFILE = {
     "uk": {
         "commands": [
@@ -53,8 +57,19 @@ PROFILE = {
 DEFAULT_LANG = "uk"
 
 
+async def _ensure_name(bot: Bot) -> None:
+    """Set the bot's display name once; setMyName is rate-limited, so skip it if already set."""
+    try:
+        current = await bot.get_my_name()
+        if current.name != BOT_NAME:
+            await bot.set_my_name(BOT_NAME)
+    except Exception as exc:
+        logger.warning("Could not update bot name: %s", exc)
+
+
 async def setup_bot_profile(bot: Bot) -> None:
-    """Publish commands and descriptions. Never blocks startup on failure."""
+    """Publish name, commands and descriptions. Never blocks startup on failure."""
+    await _ensure_name(bot)
     for lang, profile in PROFILE.items():
         codes = [lang, None] if lang == DEFAULT_LANG else [lang]
         commands = [BotCommand(command=c, description=d) for c, d in profile["commands"]]

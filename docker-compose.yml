@@ -1,8 +1,9 @@
 services:
   redis:
     image: redis:7-alpine
+    # Only reachable from this host; the bot uses the internal "redis" hostname.
     ports:
-      - "6381:6379"
+      - "127.0.0.1:6381:6379"
     volumes:
       - redis_data:/data
     restart: unless-stopped
@@ -17,7 +18,7 @@ services:
     environment:
       - LT_SERVER_OPTS=-Xms256m -Xmx1g
     ports:
-      - "8010:8010"
+      - "127.0.0.1:8010:8010"
     healthcheck:
       test: [ "CMD", "wget", "-qO-", "http://localhost:8010/v2/languages" ]
       interval: 10s
@@ -38,6 +39,7 @@ services:
       - .env
     environment:
       - LANGUAGETOOL_URL=http://languagetool:8010
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/credentials/google-tts.json
       # Optional: enable automatic routing/HTTPS via nginx-proxy + nginx-proxy-acme
       # Set WEBAPP_HOST and LETSENCRYPT_EMAIL in environment (GitHub Actions/.env)
       - VIRTUAL_HOST=${WEBAPP_HOST:-}
@@ -52,10 +54,13 @@ services:
     volumes:
       - ./logs:/app/logs
       - ./cookies:/app/cookies:ro
+      - ./credentials:/app/credentials:ro
+      - voice_cache:/app/voice_cache
     restart: unless-stopped
 
 volumes:
   redis_data:
+  voice_cache:
 
 networks:
   nginx-proxy:

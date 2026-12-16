@@ -12,12 +12,14 @@ from bot.utils.keyboards import (
     get_learning_language_keyboard,
     get_difficulty_keyboard,
     get_main_menu_keyboard,
-    get_cancel_keyboard
+    get_cancel_keyboard,
+    get_main_menu_button_texts,
 )
 from bot.config import settings
 
 
 router = Router()
+MAIN_MENU_BUTTON_TEXTS = get_main_menu_button_texts()
 
 
 class SupportStates(StatesGroup):
@@ -43,35 +45,10 @@ async def settings_menu(message: Message, state: FSMContext):
         lang = user.interface_language.value
         
         text = get_text(lang, "settings_menu")
-        text += f"\n• {get_text(lang, 'interface_lang')}: {user.interface_language.value.upper()}"
-        text += f"\n• {get_text(lang, 'learning_lang')}: {user.learning_language.value.upper()}"
-        # Difficulty level removed - now handled through topic selection in trainer settings
-        
-        # Add subscription status
-        text += "\n\n"
-        if user.subscription_active:
-            # User has active subscription - check if unlimited or time-limited
-            if user.subscription_until is None:
-                # Unlimited subscription (subscription_active=True with no expiration date, typically for admins)
-                status = "♾️ Безлімітна підписка для перекладача" if lang == "uk" else "♾️ Безлимитная подписка для переводчика"
-            else:
-                # Time-limited subscription with expiration date
-                from datetime import datetime
-                import pytz
-                berlin_tz = pytz.timezone('Europe/Berlin')
-                now = datetime.now(berlin_tz)
-                if isinstance(user.subscription_until, datetime):
-                    subscription_until_aware = user.subscription_until.replace(tzinfo=pytz.UTC).astimezone(berlin_tz)
-                    days_remaining = (subscription_until_aware - now).days
-                    days_word = "днів" if lang == "uk" else "дней"
-                    status = f"✅ Підписка на перекладач: {days_remaining} {days_word}" if lang == "uk" else f"✅ Подписка на переводчик: {days_remaining} {days_word}"
-                else:
-                    status = "✅ Активна підписка на перекладач" if lang == "uk" else "✅ Активная подписка на переводчик"
-        else:
-            status = "📖 Перекладач: потрібна підписка €4/міс\n🎯 Тренажер: безкоштовно!" if lang == "uk" else "📖 Переводчик: требуется подписка €4/мес\n🎯 Тренажёр: бесплатно!"
-        
-        text += get_text(lang, "subscription_status", status=status)
-        
+        text += f"\n• {get_text(lang, 'interface_lang')}: {get_text(lang, 'btn_ukrainian' if user.interface_language.value == 'uk' else 'btn_russian')}"
+        text += f"\n• {get_text(lang, 'learning_lang')}: {get_text(lang, 'btn_german' if user.learning_language.value == 'de' else 'btn_english')}"
+        text += "\n\n" + get_text(lang, "settings_free_note")
+
         await message.answer(text, reply_markup=get_settings_keyboard(lang))
 
 
@@ -233,7 +210,7 @@ async def support_message(message: Message, state: FSMContext):
         await state.set_state(SupportStates.waiting_for_message)
 
 
-@router.message(SupportStates.waiting_for_message)
+@router.message(SupportStates.waiting_for_message, ~F.text.in_(MAIN_MENU_BUTTON_TEXTS))
 async def receive_support_message(message: Message, state: FSMContext):
     """Receive and forward user's support message to admins"""
     # Allow user to cancel with back button
@@ -292,7 +269,8 @@ async def receive_support_message(message: Message, state: FSMContext):
         user_info += f"👤 {user.first_name or ''} {user.last_name or ''}\n"
         user_info += f"@{user.username or 'N/A'}\n"
         user_info += f"ID: {user.telegram_id}\n"
-        user_info += f"\n💬 Повідомлення:\n{message.text}" if lang == "uk" else f"\n💬 Сообщение:\n{message.text}"
+        message_preview = message.text or "[non-text message]"
+        user_info += f"\n💬 Повідомлення:\n{message_preview}" if lang == "uk" else f"\n💬 Сообщение:\n{message_preview}"
         
         for admin_id in settings.admin_id_list:
             try:

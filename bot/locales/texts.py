@@ -4,17 +4,13 @@ LOCALES = {
     "uk": {
         # Main Menu
         "welcome": "👋 Вітаємо в Sprache Motivator!\n\nОберіть мову інтерфейсу:",
-        "welcome_approved": "👋 Вітаємо, {name}, в Sprache Motivator!\n\n🎯 Тренажер - безкоштовно для всіх користувачів!\n📖 Перекладач - доступний за підпискою €4/місяць\n\n⏰ Всі часи відображаються за часовим поясом Берліна.",
         "pending_approval": "⏳ Ваш акаунт очікує підтвердження адміністратора.\nБудь ласка, зачекайте.",
         "rejected": "❌ На жаль, ваш запит на доступ було відхилено.",
         "main_menu": "📋 Головне меню",
-        "translator_subscription_required": "📖 Перекладач доступний тільки за підпискою.\n\n💳 Активуйте місячну підписку за €4:\n{payment_link}\n\n🎯 Тренажер доступний безкоштовно для всіх!\n\n💬 Питання? Зв'яжіться з адміністратором: {admin_contact}",
-        "subscription_status": "📅 Статус підписки:\n\n{status}\n⏰ Часовий пояс: Берлін (Europe/Berlin)",
         
         # Buttons
         "btn_ukrainian": "🇺🇦 Українська",
         "btn_russian": "Русский",
-        "btn_translator": "📖 Перекладач (підписка)",
         "btn_daily_trainer": "🎯 Щоденний тренажер",
         "btn_saved_words": "💾 Збережені слова",
         "btn_settings": "⚙️ Налаштування",
@@ -43,7 +39,6 @@ LOCALES = {
         "progress_today": "📅 Сьогодні:\n   ✅ Виконано: {completed} завдань\n   📈 Середня якість: {quality}%\n",
         "progress_total": "📈 Всього:\n   ✅ Правильних відповідей: {correct}\n   📝 Всього відповідей: {total}\n   🎯 Точність: {accuracy}%\n",
         "progress_milestones": "🏅 Досягнення: {milestones}\n",
-        "progress_no_data": "Почніть тренування, щоб побачити свій прогрес!",
         
         # Settings
         "settings_menu": "⚙️ Налаштування\n\nПоточні налаштування:",
@@ -63,7 +58,6 @@ LOCALES = {
         
         # Saved Words
         "saved_words_list": "💾 Ваші збережені слова:",
-        "no_saved_words": "У вас ще немає збережених слів.",
         "saved_words_page": "Сторінка {page} з {total}",
         
         # Daily Trainer
@@ -167,6 +161,11 @@ LOCALES = {
         "support_message_sent": "✅ Ваше повідомлення надіслано адміністраторам!\n\nМи відповімо вам найближчим часом.",
         "support_admin_reply": "Відповідь від адміністратора:",
         "btn_cancel": "❌ Скасувати",
+        "translator_nothing_to_save": "Немає перекладу для збереження.",
+        "flashcards_text_required": "Надішліть непорожній текст або виберіть пункт меню.",
+        "friend_identifier_required": "Надішліть Telegram ID або username у форматі @username.",
+        "admin_access_enter_valid_id": "Надішліть числовий Telegram ID користувача.",
+        "broadcast_text_required": "Надішліть непорожній текст для розсилки.",
         
         # Admin
         "admin_menu": "👨‍💼 Панель адміністратора",
@@ -175,6 +174,7 @@ LOCALES = {
         "btn_broadcast": "📢 Розсилка",
         "btn_user_rating": "🏆 Рейтинг активності",
         "btn_user_access": "🔐 Керування доступом",
+        "btn_ai_costs": "💰 Витрати ШІ",
         "admin_access_enter_id": "Введіть Telegram ID користувача для керування доступом:",
         "admin_access_user_not_found": "Користувача з таким ID не знайдено.",
         "admin_access_user_header": "🔐 Керування доступом для користувача {user_id}:",
@@ -201,6 +201,7 @@ LOCALES = {
         "user_rating_line": "{name} (@{username}) — ID: {user_id}, режим: {mode}, виконано {completed}/{planned}, точність {quality}, штраф {penalty}, фінальний бал {final}",
         "user_rating_mode_translator": "Перекладач",
         "user_rating_mode_trainer": "Щоденний тренажер",
+        "user_rating_mode_express": "Експрес-тренажер",
         "user_rating_mode_unknown": "Невідомий режим",
         "user_rating_no_users": "Немає підтверджених користувачів.",
         "user_rating_no_data": "Поки немає статистики за обраний період.",
@@ -211,10 +212,8 @@ LOCALES = {
         "token_limit": "⚠️ Ви досягли денного ліміту використання. Спробуйте завтра.",
         
         # Trainer Menu
-        "trainer_menu": "🎯 Щоденний тренажер\n\nОберіть налаштування або запустіть тренажер.",
         
         # Express Trainer
-        "express_trainer_menu": "⚡️ Експрес тренажер\n\nОтримуйте завдання для перекладу одне за одним, коли у вас є вільний час!\n\nНатисніть кнопку нижче, щоб розпочати.",
         "express_trainer_task": "⚡️ Експрес тренажер\n\n📚 Рівень: {level} | Тема: {topic}\n\nПерекладіть це речення:\n\n{sentence}",
         "express_settings_menu": "⚙️ Налаштування експрес тренажера\n\n📚 Тема: {topic}\n\nОберіть що змінити:",
         "btn_start_express": "▶️ Почати експрес тренажер",
@@ -244,7 +243,6 @@ LOCALES = {
         
         # Flashcards
         "btn_flashcards": "🎴 Картки",
-        "flashcards_menu": "🎴 Навчальні картки\n\nСтворюйте набори карток для вивчення слів та фраз!\n\n💡 Відкрийте додаток для зручного вивчення",
         "flashcards_my_sets": "📚 Мої набори карток:\n\n{sets}",
         "flashcards_no_sets": "У вас поки немає наборів карток.\n\n💡 Створіть свій перший набір для вивчення слів!",
         "flashcards_set_info": "📚 Набір: {name}\n📝 Карток: {count}\n📅 Створено: {created}\n\n{description}",
@@ -270,7 +268,6 @@ LOCALES = {
         "btn_open_webapp": "📱 Відкрити додаток",
         "btn_subtitle_trainer": "🎬 Тренажер відео",
         "btn_open_subtitle_trainer": "🎬 Відкрити тренажер",
-        "subtitle_trainer_menu": "🎬 Тренажер відео\n\nВчіть німецьку за автентичними YouTube-відео!\n\n▶️ Вставте посилання і натисніть будь-яке слово в субтитрі — отримаєте переклад і пояснення.",
         "btn_fc_start_session": "▶️ ПОЧАТИ",
         "btn_create_set": "➕ Створити набір",
         "btn_my_sets": "📚 Мої набори",
@@ -295,17 +292,13 @@ LOCALES = {
     "ru": {
         # Main Menu
         "welcome": "👋 Добро пожаловать в Sprache Motivator!\n\nВыберите язык интерфейса:",
-        "welcome_approved": "👋 Приветствуем, {name}, в Sprache Motivator!\n\n🎯 Тренажёр - бесплатно для всех пользователей!\n📖 Переводчик - доступен по подписке €4/месяц\n\n⏰ Все времена отображаются по часовому поясу Берлина.",
         "pending_approval": "⏳ Ваш аккаунт ожидает подтверждения администратора.\nПожалуйста, подождите.",
         "rejected": "❌ К сожалению, ваш запрос на доступ был отклонён.",
         "main_menu": "📋 Главное меню",
-        "translator_subscription_required": "📖 Переводчик доступен только по подписке.\n\n💳 Активируйте месячную подписку за €4:\n{payment_link}\n\n🎯 Тренажёр доступен бесплатно для всех!\n\n💬 Вопросы? Свяжитесь с администратором: {admin_contact}",
-        "subscription_status": "📅 Статус подписки:\n\n{status}\n⏰ Часовой пояс: Берлин (Europe/Berlin)",
         
         # Buttons
         "btn_ukrainian": "🇺🇦 Українська",
         "btn_russian": "Русский",
-        "btn_translator": "📖 Переводчик (подписка)",
         "btn_daily_trainer": "🎯 Ежедневный тренажёр",
         "btn_saved_words": "💾 Сохранённые слова",
         "btn_settings": "⚙️ Настройки",
@@ -334,7 +327,6 @@ LOCALES = {
         "progress_today": "📅 Сегодня:\n   ✅ Выполнено: {completed} заданий\n   📈 Средняя точность: {quality}%\n",
         "progress_total": "📈 Всего:\n   ✅ Правильных ответов: {correct}\n   📝 Всего ответов: {total}\n   🎯 Точность: {accuracy}%\n",
         "progress_milestones": "🏅 Достижения: {milestones}\n",
-        "progress_no_data": "Начните тренировку, чтобы увидеть свой прогресс!",
         
         # Settings
         "settings_menu": "⚙️ Настройки\n\nТекущие настройки:",
@@ -354,7 +346,6 @@ LOCALES = {
         
         # Saved Words
         "saved_words_list": "💾 Ваши сохранённые слова:",
-        "no_saved_words": "У вас ещё нет сохранённых слов.",
         "saved_words_page": "Страница {page} из {total}",
         
         # Daily Trainer
@@ -458,6 +449,11 @@ LOCALES = {
         "support_message_sent": "✅ Ваше сообщение отправлено администраторам!\n\nМы ответим вам в ближайшее время.",
         "support_admin_reply": "Ответ от администратора:",
         "btn_cancel": "❌ Отменить",
+        "translator_nothing_to_save": "Нет перевода для сохранения.",
+        "flashcards_text_required": "Отправьте непустой текст или выберите пункт меню.",
+        "friend_identifier_required": "Отправьте Telegram ID или username в формате @username.",
+        "admin_access_enter_valid_id": "Отправьте числовой Telegram ID пользователя.",
+        "broadcast_text_required": "Отправьте непустой текст для рассылки.",
         
         # Admin
         "admin_menu": "👨‍💼 Панель администратора",
@@ -466,6 +462,7 @@ LOCALES = {
         "btn_broadcast": "📢 Рассылка",
         "btn_user_rating": "🏆 Рейтинг активности",
         "btn_user_access": "🔐 Управление доступом",
+        "btn_ai_costs": "💰 Расходы ИИ",
         "admin_access_enter_id": "Введите Telegram ID пользователя для управления доступом:",
         "admin_access_user_not_found": "Пользователь с таким ID не найден.",
         "admin_access_user_header": "🔐 Управление доступом для пользователя {user_id}:",
@@ -492,12 +489,12 @@ LOCALES = {
         "user_rating_line": "{name} (@{username}) — ID: {user_id}, режим: {mode}, выполнено {completed}/{planned}, точность {quality}, штраф {penalty}, финальный балл {final}",
         "user_rating_mode_translator": "Переводчик",
         "user_rating_mode_trainer": "Ежедневный тренажёр",
+        "user_rating_mode_express": "Экспресс-тренажёр",
         "user_rating_mode_unknown": "Неизвестный режим",
         "user_rating_no_users": "Нет подтверждённых пользователей.",
         "user_rating_no_data": "Пока нет статистики за выбранный период.",
         
         # Trainer Menu
-        "trainer_menu": "🎯 Ежедневный тренажёр\n\nВыберите настройки или запустите тренажёр.",
         
         # Streak & Motivation
         "streak_message": "🔥 Серия: {days} дней подряд!",
@@ -515,7 +512,6 @@ LOCALES = {
         "encouragement_after_mistake": "💪 Ошибки — это часть обучения! Попробуйте ещё раз.",
         
         # Express Trainer
-        "express_trainer_menu": "⚡️ Экспресс тренажёр\n\nПолучайте задания для перевода одно за одним, когда у вас есть свободное время!\n\nНажмите кнопку ниже, чтобы начать.",
         "express_trainer_task": "⚡️ Экспресс тренажёр\n\n📚 Уровень: {level} | Тема: {topic}\n\nПереведите это предложение:\n\n{sentence}",
         "express_settings_menu": "⚙️ Настройки экспресс тренажёра\n\n📚 Тема: {topic}\n\nВыберите что изменить:",
         "btn_start_express": "▶️ Начать экспресс тренажёр",
@@ -535,7 +531,6 @@ LOCALES = {
         
         # Flashcards
         "btn_flashcards": "🎴 Карточки",
-        "flashcards_menu": "🎴 Обучающие карточки\n\nСоздавайте наборы карточек для изучения слов и фраз!\n\n💡 Откройте приложение для удобного изучения с анимациями!",
         "flashcards_my_sets": "📚 Мои наборы карточек:\n\n{sets}",
         "flashcards_no_sets": "У вас пока нет наборов карточек.\n\n💡 Создайте свой первый набор для изучения слов!",
         "flashcards_set_info": "📚 Набор: {name}\n📝 Карточек: {count}\n📅 Создан: {created}\n\n{description}",
@@ -561,8 +556,7 @@ LOCALES = {
         "btn_open_webapp": "📱 Открыть приложение",
         "btn_subtitle_trainer": "🎬 Тренажёр видео",
         "btn_open_subtitle_trainer": "🎬 Открыть тренажёр",
-        "subtitle_trainer_menu": "🎬 Тренажёр видео\n\nИзучайте немецкий по аутентичным YouTube-видео!\n\n▶️ Вставьте ссылку и нажмите на любое слово в субтитрах — получите перевод и объяснение.",
-        "btn_fc_start_session": "▶️ ПОЧАТИ",
+        "btn_fc_start_session": "▶️ НАЧАТЬ",
         "btn_create_set": "➕ Создать набор",
         "btn_my_sets": "📚 Мои наборы",
         "btn_add_card": "➕ Добавить карточку",
@@ -584,6 +578,12 @@ LOCALES = {
         "flashcards_cards_count": "карт",
     }
 }
+
+
+from bot.locales.public_texts import PUBLIC_TEXTS
+
+for _lang, _texts in PUBLIC_TEXTS.items():
+    LOCALES[_lang].update(_texts)
 
 
 def get_text(lang: str, key: str, **kwargs) -> str:

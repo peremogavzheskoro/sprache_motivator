@@ -1,6 +1,6 @@
 from aiogram import Router, F
 from aiogram.types import Message, CallbackQuery
-from aiogram.filters import Command
+from aiogram.filters import Command, StateFilter
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 
@@ -11,8 +11,11 @@ from bot.services.database_service import UserService, BroadcastService
 from bot.locales.texts import get_text
 from bot.utils.keyboards import (
     get_admin_menu_keyboard,
+    get_admin_menu_button_texts,
+    get_button_texts,
     get_user_approval_keyboard,
     get_broadcast_confirm_keyboard,
+    get_main_menu_button_texts,
     get_main_menu_keyboard,
     get_user_access_keyboard,
 )
@@ -20,6 +23,9 @@ from bot.config import settings
 
 
 router = Router()
+MENU_NAVIGATION_BUTTON_TEXTS = tuple(
+    dict.fromkeys((*get_main_menu_button_texts(), *get_admin_menu_button_texts()))
+)
 
 
 class BroadcastStates(StatesGroup):
@@ -37,10 +43,12 @@ def is_admin(user_id: int) -> bool:
 
 
 @router.message(Command("admin"))
-async def admin_menu(message: Message):
+async def admin_menu(message: Message, state: FSMContext):
     """Show admin menu"""
     if not is_admin(message.from_user.id):
         return
+
+    await state.clear()
     
     async with async_session_maker() as session:
         user = await UserService.get_or_create_user(session, message.from_user.id)
@@ -55,9 +63,9 @@ async def admin_menu(message: Message):
 @router.message(F.text.in_([
     "🛠 Адмінка", "🛠 Админка"
 ]))
-async def admin_menu_button(message: Message):
+async def admin_menu_button(message: Message, state: FSMContext):
     """Open admin menu from main keyboard button"""
-    await admin_menu(message)
+    await admin_menu(message, state)
 
 
 @router.message(F.text.in_([
@@ -72,11 +80,16 @@ async def admin_access_prompt(message: Message, state: FSMContext):
         admin = await UserService.get_or_create_user(session, message.from_user.id)
         lang = admin.interface_language.value if admin.interface_language else InterfaceLanguage.RUSSIAN.value
 
+    await state.clear()
     await message.answer(get_text(lang, "admin_access_enter_id"))
     await state.set_state(AccessStates.waiting_for_user_id)
 
 
-@router.message(AccessStates.waiting_for_user_id)
+@router.message(
+    AccessStates.waiting_for_user_id,
+    F.text,
+    ~F.text.in_(MENU_NAVIGATION_BUTTON_TEXTS),
+)
 async def admin_access_by_id(message: Message, state: FSMContext):
     """Handle admin input of user Telegram ID and show access buttons"""
     if not is_admin(message.from_user.id):
@@ -84,31 +97,21 @@ async def admin_access_by_id(message: Message, state: FSMContext):
         return
 
     text = message.text.strip()
-    # If admin нажал любую кнопку меню вместо ID — выходим из режима ввода ID
-    if text in [
-        "👥 Пользователи на проверке", "👥 Користувачі на перевірці",
-        "📊 Статистика пользователей", "📊 Статистика користувачів",
-        "📢 Рассылка", "📢 Розсилка",
-        "🏆 Рейтинг активности", "🏆 Рейтинг активності",
-        "🛠 Адмінка", "🛠 Админка",
-        "🔐 Керування доступом", "🔐 Управление доступом",
-        "⬅️ Назад",
-    ]:
-        await state.clear()
-        # Пусть это сообщение обработают соответствующие хендлеры меню
-        return
 
     try:
         target_id = int(text)
     except ValueError:
-        await message.answer("Please enter a valid numeric Telegram ID.")
+        async with async_session_maker() as session:
+            admin = await UserService.get_or_create_user(session, message.from_user.id)
+            lang = admin.interface_language.value if admin.interface_language else InterfaceLanguage.RUSSIAN.value
+        await message.answer(get_text(lang, "admin_access_enter_valid_id"))
         return
 
     async with async_session_maker() as session:
         admin = await UserService.get_or_create_user(session, message.from_user.id)
         lang = admin.interface_language.value if admin.interface_language else InterfaceLanguage.RUSSIAN.value
 
-        target_user = await UserService.get_or_create_user(session, target_id)
+        target_user = await UserService.get_user_by_telegram_id(session, target_id)
         if not target_user:
             await message.answer(get_text(lang, "admin_access_user_not_found"))
             await state.clear()
@@ -167,13 +170,27 @@ async def admin_access_by_id(message: Message, state: FSMContext):
     await state.clear()
 
 
+@router.message(
+    StateFilter(AccessStates.waiting_for_user_id),
+    ~F.text.in_(MENU_NAVIGATION_BUTTON_TEXTS),
+)
+async def admin_access_text_required(message: Message):
+    """Keep the access form open when the admin sends non-text content."""
+    async with async_session_maker() as session:
+        admin = await UserService.get_or_create_user(session, message.from_user.id)
+        lang = admin.interface_language.value if admin.interface_language else InterfaceLanguage.RUSSIAN.value
+        await message.answer(get_text(lang, "admin_access_enter_valid_id"))
+
+
 @router.message(F.text.in_([
     "👥 Пользователи на проверке", "👥 Користувачі на перевірці"
 ]))
-async def show_pending_users(message: Message):
+async def show_pending_users(message: Message, state: FSMContext):
     """Show pending users for approval"""
     if not is_admin(message.from_user.id):
         return
+
+    await state.clear()
     
     async with async_session_maker() as session:
         user = await UserService.get_or_create_user(session, message.from_user.id)
@@ -375,13 +392,28 @@ async def reject_user(callback: CallbackQuery):
     await callback.answer()
 
 
+@router.message(F.text.in_(get_button_texts("btn_ai_costs")))
+async def show_ai_costs(message: Message, state: FSMContext):
+    """Who used the paid AI features today, what for, and what it cost."""
+    if not is_admin(message.from_user.id):
+        return
+    await state.clear()
+    async with async_session_maker() as session:
+        user = await UserService.get_or_create_user(session, message.from_user.id)
+        lang = user.interface_language.value
+    from bot.services import usage_tracker
+    await message.answer(await usage_tracker.build_report(lang), parse_mode="HTML")
+
+
 @router.message(F.text.in_([
     "📊 Статистика пользователей", "📊 Статистика користувачів"
 ]))
-async def show_user_stats(message: Message):
+async def show_user_stats(message: Message, state: FSMContext):
     """Show user statistics"""
     if not is_admin(message.from_user.id):
         return
+
+    await state.clear()
     
     async with async_session_maker() as session:
         user = await UserService.get_or_create_user(session, message.from_user.id)
@@ -406,6 +438,8 @@ async def start_broadcast(message: Message, state: FSMContext):
     if not is_admin(message.from_user.id):
         return
     
+    await state.clear()
+
     async with async_session_maker() as session:
         user = await UserService.get_or_create_user(session, message.from_user.id)
         lang = user.interface_language.value
@@ -415,29 +449,19 @@ async def start_broadcast(message: Message, state: FSMContext):
         await state.update_data(lang=lang, admin_id=message.from_user.id)
 
 
-@router.message(BroadcastStates.waiting_for_message)
+@router.message(
+    BroadcastStates.waiting_for_message,
+    F.text,
+    ~F.text.in_(MENU_NAVIGATION_BUTTON_TEXTS),
+)
 async def receive_broadcast_message(message: Message, state: FSMContext):
     """Receive broadcast message"""
     data = await state.get_data()
     lang = data.get("lang", "ru")
     text = (message.text or "").strip()
 
-    # Allow admin to exit broadcast flow by tapping other menu buttons
-    rating_buttons = ["🏆 Рейтинг активности", "🏆 Рейтинг активності"]
-    if text in rating_buttons:
-        await show_user_rating(message, state)
-        return
-    admin_menu_buttons = [
-        "👥 Пользователи на проверке", "👥 Користувачі на перевірці",
-        "📊 Статистика пользователей", "📊 Статистика користувачів",
-        "📢 Рассылка", "📢 Розсилка",
-        "🔐 Управление доступом", "🔐 Керування доступом",
-        "🛠 Админка", "🛠 Адмінка",
-        "⬅️ Назад"
-    ]
-    if text in admin_menu_buttons:
-        await state.clear()
-        await admin_menu(message)
+    if not text:
+        await message.answer(get_text(lang, "broadcast_text_required"))
         return
     
     async with async_session_maker() as session:
@@ -451,6 +475,17 @@ async def receive_broadcast_message(message: Message, state: FSMContext):
         
         await state.update_data(message_text=message.text, recipients_count=count)
         await state.set_state(BroadcastStates.confirming)
+
+
+@router.message(
+    StateFilter(BroadcastStates.waiting_for_message),
+    ~F.text.in_(MENU_NAVIGATION_BUTTON_TEXTS),
+)
+async def broadcast_text_required(message: Message, state: FSMContext):
+    """Keep the broadcast form open when the admin sends non-text content."""
+    data = await state.get_data()
+    lang = data.get("lang", "ru")
+    await message.answer(get_text(lang, "broadcast_text_required"))
 
 
 @router.callback_query(F.data == "broadcast_confirm_yes", BroadcastStates.confirming)
@@ -540,6 +575,7 @@ async def show_user_rating(message: Message, state: FSMContext):
             mode_key = {
                 WorkMode.TRANSLATOR: "user_rating_mode_translator",
                 WorkMode.DAILY_TRAINER: "user_rating_mode_trainer",
+                WorkMode.EXPRESS_TRAINER: "user_rating_mode_express",
             }.get(tracked.work_mode, "user_rating_mode_unknown")
             mode_label = get_text(lang, mode_key)
             line = get_text(
@@ -570,8 +606,10 @@ async def show_user_rating(message: Message, state: FSMContext):
 @router.message(F.text.in_([
     "⬅️ Назад"
 ]))
-async def back_to_main(message: Message):
+async def back_to_main(message: Message, state: FSMContext):
     """Go back to main menu"""
+    await state.clear()
+
     async with async_session_maker() as session:
         user = await UserService.get_or_create_user(session, message.from_user.id)
         

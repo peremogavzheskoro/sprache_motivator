@@ -33,6 +33,11 @@ jobs:
           # MongoDB is optional; if configured it will be passed through during deploy
 
       - name: Prepare SSH and env
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GOOGLE_TTS_CREDENTIALS_JSON: ${{ secrets.GOOGLE_TTS_CREDENTIALS_JSON }}
+          FLASHCARDS_VOICE_ENABLED: ${{ vars.FLASHCARDS_VOICE_ENABLED }}
+          FLASHCARDS_VOICE_ADMIN_ONLY: ${{ vars.FLASHCARDS_VOICE_ADMIN_ONLY }}
         run: |
           set -euo pipefail
           mkdir -p ~/.ssh
@@ -65,6 +70,30 @@ jobs:
           test -n "${WEBAPP_PORT:-}" && echo "WEBAPP_PORT=${WEBAPP_PORT}" >> .env.tmp || true
           test -n "${WEBAPP_HOST:-}" && echo "WEBAPP_HOST=${WEBAPP_HOST}" >> .env.tmp || true
           echo "==> .env.tmp created"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          key = os.environ.get('GROQ_API_KEY', '').strip()
+          credentials = os.environ.get('GOOGLE_TTS_CREDENTIALS_JSON', '').strip()
+          enabled = os.environ.get('FLASHCARDS_VOICE_ENABLED', '').lower() == 'true'
+          if enabled and not (key and credentials):
+              raise SystemExit('Voice enabled but provider secrets are missing')
+          if '\n' in key or '\r' in key:
+              raise SystemExit('Invalid Groq secret format')
+          if credentials:
+              data = json.loads(credentials)
+              if data.get('type') != 'service_account' or not data.get('private_key') or not data.get('client_email'):
+                  raise SystemExit('Invalid Google TTS credential format')
+              Path('google-tts.tmp.json').write_text(credentials, encoding='utf-8')
+              os.chmod('google-tts.tmp.json', 0o600)
+          admin_only = os.environ.get('FLASHCARDS_VOICE_ADMIN_ONLY', '').lower() != 'false'
+          with Path('.env.tmp').open('a', encoding='utf-8') as f:
+              f.write(f'\nFLASHCARDS_VOICE_ENABLED={str(enabled).lower()}\n')
+              f.write(f'FLASHCARDS_VOICE_ADMIN_ONLY={str(admin_only).lower()}\n')
+              f.write(f'GROQ_API_KEY={key}\n')
+              f.write('GOOGLE_APPLICATION_CREDENTIALS=/app/credentials/google-tts.json\n')
+              f.write('VOICE_CACHE_DIR=/app/voice_cache\n')
+          PY
 
       - name: Test SSH connection
         run: |
@@ -94,6 +123,14 @@ jobs:
         run: |
           scp -i ~/.ssh/deploy_key -P 22 .env.tmp ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:/opt/sprache_motivator/.env
 
+      - name: Upload Google voice credentials
+        run: |
+          if [ -f google-tts.tmp.json ]; then
+            ssh -i ~/.ssh/deploy_key -p 22 ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "mkdir -p /opt/sprache_motivator/credentials && chmod 700 /opt/sprache_motivator/credentials"
+            scp -i ~/.ssh/deploy_key -P 22 google-tts.tmp.json ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:/opt/sprache_motivator/credentials/google-tts.json
+            ssh -i ~/.ssh/deploy_key -p 22 ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "chmod 600 /opt/sprache_motivator/credentials/google-tts.json"
+          fi
+
       - name: Docker build and deploy
         run: |
           ssh -i ~/.ssh/deploy_key -p 22 ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} bash -s <<'REMOTE'
@@ -119,4 +156,4 @@ jobs:
 
       - name: Cleanup
         if: always()
-        run: rm -f ~/.ssh/deploy_key .env.tmp
+        run: rm -f ~/.ssh/deploy_key .env.tmp google-tts.tmp.json

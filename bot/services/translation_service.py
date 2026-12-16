@@ -26,7 +26,15 @@ class TranslationService:
     ]
     
     def __init__(self):
-        self.client = AsyncOpenAI(api_key=settings.OPENAI_API_KEY)
+        # Fail fast: a user waiting in chat should not hang for minutes on an API outage.
+        self.client = AsyncOpenAI(api_key=settings.OPENAI_API_KEY, timeout=30.0, max_retries=1)
+
+    async def _chat(self, feature: str, **kwargs):
+        """chat.completions.create that records tokens and cost for the current user."""
+        from bot.services import usage_tracker
+        response = await self.client.chat.completions.create(**kwargs)
+        await usage_tracker.record(feature, kwargs.get("model", ""), getattr(response, "usage", None))
+        return response
         self.german_articles = {
             "der": "masculine",
             "die": "feminine", 
@@ -73,7 +81,8 @@ class TranslationService:
             prompt = f"Translate the following text from {source_lang} to {target_lang}. Provide only the translation without explanations.\n\nText: {text}"
         
         # Call OpenAI API
-        response = await self.client.chat.completions.create(
+        response = await self._chat(
+            "translator" if user_id else "trainer_translate",
             model="gpt-4o",
             messages=[
                 {"role": "system", "content": "You are a professional translator."},
@@ -228,7 +237,8 @@ Requirements:
 
 Provide only the sentence without any explanations."""
             
-            response = await self.client.chat.completions.create(
+            response = await self._chat(
+                "trainer_generate",
                 model="gpt-4o",
                 messages=[
                     {"role": "system", "content": f"You are a native {interface_lang_name} speaker and creative language teacher. You create engaging, memorable practice sentences with PERFECT grammar. Your sentences feel alive - they tell mini-stories, express real emotions, and describe situations that learners can relate to. NEVER make grammar mistakes - always verify verb forms, noun cases, and word endings are correct in {interface_lang_name}."},
@@ -293,7 +303,8 @@ Rules:
 - Explanations in errors must be in {interface_lang_name} and name concrete issues (article/case/verb/word order/orthography), with correct forms.
 """.strip()
 
-        response = await self.client.chat.completions.create(
+        response = await self._chat(
+            "trainer_check",
             model="gpt-4o",
             messages=[
                 {"role": "system", "content": "You are a strict language teacher for precise grammar checking. Respond with strict JSON only."},

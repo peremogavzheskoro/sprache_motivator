@@ -205,6 +205,43 @@ def test_newly_completed_active_deck_does_not_unlock_next_deck_same_day():
     assert overview["today_new_count"] == 0
 
 
+def test_next_deck_opens_when_active_learning_cards_are_not_due_today():
+    now = datetime(2026, 6, 20, 9, 0, tzinfo=timezone.utc)
+    waiting_set = make_set(
+        "Waiting Deck",
+        now - timedelta(days=4),
+        deck_status="active",
+        activated_at=now - timedelta(days=3),
+        last_studied_at=now - timedelta(hours=12),
+    )
+    next_set = make_set("Next Deck", now - timedelta(days=2))
+    cards = [
+        make_card(
+            str(waiting_set["_id"]),
+            now - timedelta(days=4),
+            srs_status="learning",
+            srs_interval=1,
+            srs_next_review=now + timedelta(hours=12),
+            last_reviewed_at=now - timedelta(hours=12),
+        ),
+        make_card(str(next_set["_id"]), now - timedelta(days=2), srs_status="new"),
+        make_card(str(next_set["_id"]), now - timedelta(days=2), srs_status="new"),
+    ]
+
+    overview = prepare_autopilot_state(
+        [waiting_set, next_set],
+        build_cards_by_set(cards),
+        user_doc={"trainer_timezone": "Europe/Berlin", "flashcards_daily_new_limit": 10},
+        now=now,
+    )
+
+    assert overview["sets"][0]["deck_status"] == "queued"
+    assert overview["sets"][1]["deck_status"] == "active"
+    assert overview["active_set"]["name"] == "Next Deck"
+    assert overview["today_due_count"] == 0
+    assert overview["today_new_count"] == 2
+
+
 def test_session_limits_new_cards_to_daily_budget():
     now = datetime(2026, 4, 16, 12, 0, tzinfo=timezone.utc)
     active_set = make_set("Deck A", now - timedelta(days=3))
@@ -248,6 +285,100 @@ def test_session_limits_new_cards_to_daily_budget():
     assert sum(1 for item in session_cards if item["session_type"] == "new") == 10
 
 
+def apply_overview_updates(raw_sets, overview):
+    for change in overview["updates"]:
+        target = next(item for item in raw_sets if item["_id"] == change["set_id"])
+        target.update(change["update"]["$set"])
+        for field in change["update"].get("$unset", {}):
+            target.pop(field, None)
+
+
+def test_requeued_last_card_does_not_temporarily_activate_next_deck():
+    now = datetime(2026, 9, 9, 5, 25, tzinfo=timezone.utc)
+    current = make_set("Current", now - timedelta(days=2), deck_status="active",
+                       activated_at=now - timedelta(days=1))
+    following = make_set("Following", now - timedelta(days=1))
+    card = make_card(current["_id"], now - timedelta(days=2), srs_status="new")
+    cards = [card, make_card(following["_id"], now, srs_status="new")]
+    raw_sets = [current, following]
+
+    # The UI repeats a failed card in the same session, although SRS moves it to tomorrow.
+    card.update(build_srs_review_update(card, "dontknow", now=now)["$set"])
+    current["last_studied_at"] = now
+    overview = prepare_autopilot_state(raw_sets, build_cards_by_set(cards), now=now)
+    assert overview["active_set"]["_id"] == current["_id"]
+    assert overview["today_new_count"] == 0
+    apply_overview_updates(raw_sets, overview)
+    assert following.get("activated_at") is None
+
+    # Finishing that repeated card must block the following deck on the very first read.
+    later = now + timedelta(seconds=8)
+    card.update(build_srs_review_update(card, "know", now=later)["$set"])
+    current["last_studied_at"] = later
+    overview = prepare_autopilot_state(raw_sets, build_cards_by_set(cards), now=later)
+    assert overview["activation_blocked_today"] is True
+    assert overview["active_set"] is None
+    apply_overview_updates(raw_sets, overview)
+    overview = prepare_autopilot_state(raw_sets, build_cards_by_set(cards), now=later)
+    assert overview["active_set"] is None
+    assert following.get("activated_at") is None
+
+
+def test_older_due_deck_does_not_replace_current_unfinished_deck():
+    now = datetime(2026, 9, 9, 12, tzinfo=timezone.utc)
+    older = make_set("Older", now - timedelta(days=3), deck_status="queued")
+    current = make_set("Current", now - timedelta(days=2), deck_status="active",
+                       activated_at=now - timedelta(hours=2))
+    cards = [
+        make_card(older["_id"], now, srs_status="learning", srs_next_review=now),
+        make_card(current["_id"], now, srs_status="new"),
+    ]
+    overview = prepare_autopilot_state([older, current], build_cards_by_set(cards), now=now)
+    assert overview["active_set"]["_id"] == current["_id"]
+
+
+def test_waiting_deck_stays_active_until_local_day_changes():
+    before_midnight = datetime(2026, 9, 9, 20, 59, tzinfo=timezone.utc)
+    current = make_set("Current", before_midnight - timedelta(days=2), deck_status="active",
+                       activated_at=before_midnight - timedelta(days=1),
+                       last_studied_at=before_midnight)
+    following = make_set("Following", before_midnight - timedelta(days=1))
+    cards = [
+        make_card(current["_id"], before_midnight, srs_status="learning",
+                  srs_next_review=before_midnight + timedelta(days=1),
+                  last_reviewed_at=before_midnight),
+        make_card(following["_id"], before_midnight, srs_status="new"),
+    ]
+    raw_sets = [current, following]
+    user = {"trainer_timezone": "Europe/Kiev"}
+    overview = prepare_autopilot_state(raw_sets, build_cards_by_set(cards), user_doc=user, now=before_midnight)
+    assert overview["active_set"]["_id"] == current["_id"]
+    apply_overview_updates(raw_sets, overview)
+    overview = prepare_autopilot_state(raw_sets, build_cards_by_set(cards), user_doc=user,
+                                       now=before_midnight + timedelta(minutes=1))
+    assert overview["today_local_date"] == "2026-09-10"
+    assert overview["active_set"]["_id"] == following["_id"]
+
+
+def test_completed_deck_unlocks_next_at_local_midnight():
+    before_midnight = datetime(2026, 9, 9, 20, 59, tzinfo=timezone.utc)
+    current = make_set("Current", before_midnight - timedelta(days=2), deck_status="completed",
+                       completed_at=before_midnight)
+    following = make_set("Following", before_midnight - timedelta(days=1))
+    cards = [make_card(current["_id"], before_midnight, srs_status="known"),
+             make_card(following["_id"], before_midnight, srs_status="new")]
+    raw_sets = [current, following]
+    user = {"trainer_timezone": "Europe/Kiev"}
+    overview = prepare_autopilot_state(raw_sets, build_cards_by_set(cards), user_doc=user, now=before_midnight)
+    assert overview["activation_blocked_today"] is True
+    assert overview["active_set"] is None
+    apply_overview_updates(raw_sets, overview)
+    overview = prepare_autopilot_state(raw_sets, build_cards_by_set(cards), user_doc=user,
+                                       now=before_midnight + timedelta(minutes=1))
+    assert overview["activation_blocked_today"] is False
+    assert overview["active_set"]["_id"] == following["_id"]
+
+
 def test_srs_interval_progression_is_preserved():
     now = datetime(2026, 4, 16, 12, 0, tzinfo=timezone.utc)
     card = {"srs_interval": 14}
@@ -267,6 +398,7 @@ if __name__ == "__main__":
     test_dashboard_due_count_uses_only_active_deck()
     test_next_deck_is_blocked_until_tomorrow_after_completion_today()
     test_newly_completed_active_deck_does_not_unlock_next_deck_same_day()
+    test_next_deck_opens_when_active_learning_cards_are_not_due_today()
     test_session_limits_new_cards_to_daily_budget()
     test_srs_interval_progression_is_preserved()
     print("flashcards_service_tests_ok")

@@ -27,6 +27,7 @@ class LearningLanguage(str, Enum):
 class WorkMode(str, Enum):
     TRANSLATOR = "translator"
     DAILY_TRAINER = "daily_trainer"
+    EXPRESS_TRAINER = "express_trainer"
 
 
 class DifficultyLevel(str, Enum):

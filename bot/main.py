@@ -11,7 +11,7 @@ from bot.models.database import init_db, async_session_maker
 from bot.services.redis_service import redis_service
 from bot.services.database_service import UserService
 from bot.services.scheduler_service import scheduler_service
-from bot.handlers import start, translator, trainer, settings as settings_handler, admin, friends, express_trainer, flashcards, subtitle_trainer
+from bot.handlers import errors, start, translator, trainer, settings as settings_handler, admin, friends, express_trainer, flashcards, subtitle_trainer
 from bot.models.database import UserStatus
 from bot.services import mongo_service, cloudinary_service
 
@@ -75,6 +75,10 @@ async def main():
     
     # Create bot and dispatcher
     bot = Bot(token=settings.BOT_TOKEN)
+
+    # Command menu and the description visitors see before pressing Start.
+    from bot.services.bot_profile import setup_bot_profile
+    await setup_bot_profile(bot)
     
     # Use RedisStorage for FSM persistence if available
     try:
@@ -86,8 +90,13 @@ async def main():
         storage = MemoryStorage()
         
     dp = Dispatcher(storage=storage)
+    # Attribute AI usage to the user behind each update.
+    from bot.middlewares.usage_actor import UsageActorMiddleware
+    dp.update.outer_middleware(UsageActorMiddleware())
     
     # Register handlers (order matters - more specific handlers first)
+    # Errors bubble up from feature routers to the dispatcher, so the handler lives here.
+    dp.errors.register(errors.handle_error)
     dp.include_router(start.router)
     dp.include_router(translator.router)
     dp.include_router(settings_handler.router)
@@ -103,6 +112,8 @@ async def main():
     # Start new scheduler service with individual user scheduling
     logger.info("Starting scheduler service...")
     scheduler_service.set_bot(bot)
+    from bot.services import usage_tracker
+    usage_tracker.set_bot(bot)
     await scheduler_service.start()
 
     # Prepare the fixed 20-video trainer catalog before users need it.

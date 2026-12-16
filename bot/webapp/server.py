@@ -21,6 +21,7 @@ from bot.services import mongo_service, cloudinary_service
 from bot.services.database_service import UserService
 from bot.models.database import async_session_maker
 import bot.services.subtitle_service as subtitle_service
+from bot.services import usage_limits
 import bot.services.flashcards_service as flashcards_service
 
 logger = logging.getLogger(__name__)
@@ -237,6 +238,7 @@ async def serve_flashcards_app(request: web.Request) -> web.Response:
         replacements={
             "__FLASHCARDS_CSS_VERSION__": get_asset_version(STATIC_DIR / "css" / "flashcards.css"),
             "__FLASHCARDS_JS_VERSION__": get_asset_version(STATIC_DIR / "js" / "flashcards.js"),
+            "__VOICE_JS_VERSION__": get_asset_version(STATIC_DIR / "js" / "flashcards_voice.js"),
         },
     )
 
@@ -318,16 +320,132 @@ async def subtitle_lookup(request: web.Request) -> web.Response:
     except Exception:
         raise web.HTTPBadRequest(text="Invalid JSON body")
 
+    payload = sanitize_lookup_payload(payload)
     if not payload.get("surfaceForm"):
         raise web.HTTPBadRequest(text="'surfaceForm' is required")
 
+    user = await get_registered_user(user_id)
+    if user is None:
+        raise web.HTTPForbidden(text=LOOKUP_TEXTS["uk"]["not_registered"])
+    lang = "ru" if user.interface_language == "ru" else "uk"
+
+    cache_key = lookup_cache_key(payload)
+    cached = await _cache_get(cache_key)
+    if cached is not None:
+        return web.json_response(cached)
+
+    from bot.services.usage_tracker import current_actor
+    current_actor.set(user_id)
+    if not await usage_limits.try_consume_video_lookup(user):
+        raise web.HTTPTooManyRequests(
+            text=LOOKUP_TEXTS[lang]["limit"].format(limit=usage_limits.video_lookup_daily_limit())
+        )
+
+    explain = not await usage_limits.ai_paused(user)
     try:
-        card = await subtitle_service.lookup_word(payload)
+        card = await subtitle_service.lookup_word(payload, explain=explain)
     except Exception as exc:
         logger.error("subtitle_lookup error: %s", exc)
-        raise web.HTTPInternalServerError(text="Не вдалося перекласти слово.")
+        raise web.HTTPInternalServerError(text=LOOKUP_TEXTS[lang]["failed"])
 
+    # Cache complete cards only, so a budget pause never sticks an empty explanation for 30 days.
+    if card.get("translation") and (card.get("explanation") or not settings.OPENAI_API_KEY):
+        await _cache_set(cache_key, card)
     return web.json_response(card)
+
+
+# ---------------------------------------------------------------------------
+# Video word lookup guards: registered users only, bounded input, cache, daily limit.
+# ---------------------------------------------------------------------------
+LOOKUP_TEXTS = {
+    "uk": {
+        "not_registered": "Спочатку запустіть бота командою /start.",
+        "limit": "На сьогодні ви переглянули {limit} слів — це денний ліміт. Нові слова будуть доступні завтра.",
+        "failed": "Не вдалося перекласти слово.",
+    },
+    "ru": {
+        "not_registered": "Сначала запустите бота командой /start.",
+        "limit": "На сегодня вы посмотрели {limit} слов — это дневной лимит. Новые слова будут доступны завтра.",
+        "failed": "Не удалось перевести слово.",
+    },
+}
+LOOKUP_WORD_MAX_CHARS = 60
+LOOKUP_CUE_MAX_CHARS = 300
+LOOKUP_VIDEO_LANGS = {"de", "en"}
+LOOKUP_TARGET_LANGS = {"uk", "ru", "en"}
+LOOKUP_CACHE_TTL_SECONDS = 30 * 24 * 60 * 60
+
+
+def sanitize_lookup_payload(payload) -> dict:
+    """Keep only expected fields with bounded length so lookups cannot be used as a free translator."""
+    if not isinstance(payload, dict):
+        return {}
+
+    def text(key: str, limit: int) -> str:
+        value = payload.get(key)
+        return value.strip()[:limit] if isinstance(value, str) else ""
+
+    video_lang = text("videoLang", 5)
+    target_lang = text("targetLang", 5)
+    clean = {
+        "surfaceForm": text("surfaceForm", LOOKUP_WORD_MAX_CHARS),
+        "normalizedForm": text("normalizedForm", LOOKUP_WORD_MAX_CHARS),
+        "cueText": text("cueText", LOOKUP_CUE_MAX_CHARS),
+        "previousCue": text("previousCue", LOOKUP_CUE_MAX_CHARS),
+        "nextCue": text("nextCue", LOOKUP_CUE_MAX_CHARS),
+        "videoLang": video_lang if video_lang in LOOKUP_VIDEO_LANGS else "de",
+        "targetLang": target_lang if target_lang in LOOKUP_TARGET_LANGS else "uk",
+    }
+    if "videoId" in payload:
+        clean["videoId"] = text("videoId", 32)
+    return clean
+
+
+def lookup_cache_key(payload: dict) -> str:
+    raw = "|".join(
+        payload.get(key, "")
+        for key in ("videoLang", "targetLang", "normalizedForm", "surfaceForm", "cueText")
+    )
+    return "subtitle_lookup:" + hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+async def get_registered_user(telegram_id: int):
+    """Approved bot user (with telegram_id/timezone/interface language) or None. Never creates users."""
+    if not mongo_service.is_ready():
+        return None
+    doc = await mongo_service.db().users.find_one(
+        {"telegram_id": telegram_id},
+        {"status": 1, "trainer_timezone": 1, "interface_language": 1},
+    )
+    if not doc or doc.get("status") != "approved":
+        if telegram_id in settings.admin_id_list:
+            return _LookupUser(telegram_id, None, "uk")
+        return None
+    return _LookupUser(telegram_id, doc.get("trainer_timezone"), doc.get("interface_language") or "uk")
+
+
+class _LookupUser:
+    def __init__(self, telegram_id: int, trainer_timezone, interface_language: str):
+        self.telegram_id = telegram_id
+        self.trainer_timezone = trainer_timezone
+        self.interface_language = interface_language
+
+
+async def _cache_get(key: str):
+    try:
+        from bot.services.redis_service import redis_service
+        raw = await redis_service.redis.get(key)
+        return json.loads(raw) if raw else None
+    except Exception:
+        return None
+
+
+async def _cache_set(key: str, card: dict) -> None:
+    try:
+        from bot.services.redis_service import redis_service
+        await redis_service.redis.setex(key, LOOKUP_CACHE_TTL_SECONDS, json.dumps(card, ensure_ascii=False))
+    except Exception as exc:
+        logger.warning("subtitle lookup cache write failed: %s", exc)
 
 
 async def subtitle_save_word(request: web.Request) -> web.Response:
@@ -343,6 +461,10 @@ async def subtitle_save_word(request: web.Request) -> web.Response:
         body = await request.json()
     except Exception:
         raise web.HTTPBadRequest(text="Invalid JSON body")
+    if not isinstance(body, dict):
+        raise web.HTTPBadRequest(text="Invalid JSON body")
+    # Bound stored text; explanations are the longest legitimate field.
+    body = {key: (value[:1000] if isinstance(value, str) else "") for key, value in body.items()}
 
     if not body.get("surfaceForm"):
         raise web.HTTPBadRequest(text="'surfaceForm' is required")
@@ -425,8 +547,12 @@ async def get_global_session(request: web.Request) -> web.Response:
         raise web.HTTPServiceUnavailable(text="Database unavailable")
 
     try:
-        cards = await get_due_session_cards(user_id)
-        return web.json_response({"cards": cards})
+        overview = await flashcards_service.get_user_flashcards_overview(user_id)
+        return web.json_response(serialize_mongo_value({
+            "cards": flashcards_service.build_today_session_cards(overview),
+            "dashboard": flashcards_service.serialize_flashcard_overview(overview),
+            "session_id": overview.get("session_id"),
+        }))
     except Exception as e:
         logger.error(f"Error getting flashcards session cards: {e}")
         raise web.HTTPInternalServerError(text="Failed to get session cards")
@@ -450,11 +576,21 @@ async def review_global_session_card(request: web.Request) -> web.Response:
         if not card_id or result not in {"know", "dontknow"}:
             raise web.HTTPBadRequest(text="card_id and valid result are required")
         try:
-            await flashcards_service.review_session_card(user_id, card_id, result)
+            from bot.services.flashcards_daily_service import AssignmentConflict
+            await flashcards_service.review_session_card(
+                user_id, card_id, result, session_id=data.get("session_id"), attempt=data.get("attempt"),
+            )
+        except AssignmentConflict as exc:
+            return web.json_response({"error": exc.code, "refresh_session": True}, status=409)
         except LookupError as exc:
             raise web.HTTPNotFound(text=str(exc)) from exc
 
-        return web.json_response({"success": True})
+        overview = await flashcards_service.get_user_flashcards_overview(user_id)
+        return web.json_response(serialize_mongo_value({
+            "success": True, "session_id": overview.get("session_id"),
+            "cards": flashcards_service.build_today_session_cards(overview),
+            "dashboard": flashcards_service.serialize_flashcard_overview(overview),
+        }))
 
     except web.HTTPException:
         raise
@@ -1032,6 +1168,8 @@ def create_webapp_routes() -> web.Application:
     
     # API routes
     app.router.add_get('/api/flashcards/user/lang', get_user_lang)
+    from bot.webapp.voice_routes import install_voice_routes
+    install_voice_routes(app, get_user_id_from_request)
     app.router.add_get('/api/flashcards/dashboard', get_dashboard)
     app.router.add_get('/api/flashcards/session', get_global_session)
     app.router.add_post('/api/flashcards/session/review', review_global_session_card)

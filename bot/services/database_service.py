@@ -244,6 +244,15 @@ class UserService:
         if doc:
             return UserModel(doc)
         return None
+
+    @staticmethod
+    async def get_user_by_telegram_id(session, telegram_id: int) -> Optional[UserModel]:
+        """Find an existing user without creating a pending profile."""
+        col = await UserService._collection()
+        doc = await col.find_one({"telegram_id": telegram_id})
+        if doc:
+            return UserModel(doc)
+        return None
     
     @staticmethod
     def is_trial_expired(user: UserModel) -> bool:

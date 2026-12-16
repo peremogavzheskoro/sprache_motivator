@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+!.env.example
+.venv
+.venv-diagnostics
+credentials
+voice_cache
+cookies
+logs
+releases
+__pycache__
+*.pyc
+node_modules

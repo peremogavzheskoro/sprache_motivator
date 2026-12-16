@@ -43,6 +43,8 @@ async def init() -> bool:
     await _db.subtitle_video_sessions.create_index([("status", 1), ("publishedAt", -1)])
     await _db.subtitle_video_sessions.create_index([("status", 1), ("fetchedAt", -1)])
     await _db.subtitle_video_catalogs.create_index([("channel", 1), ("lockedAt", -1)])
+    from bot.services.flashcards_daily_service import initialize
+    await initialize(_db)
     return True
 
 
@@ -133,7 +135,7 @@ async def update_daily_stats(
     )
 
 
-async def update_flashcard_daily_stats(user_id: int, result: str) -> None:
+async def update_flashcard_daily_stats(user_id: int, result: str, *, now=None, session=None) -> None:
     """Increment today's flashcard counters for social statistics."""
     if not is_ready():
         return
@@ -141,8 +143,8 @@ async def update_flashcard_daily_stats(user_id: int, result: str) -> None:
     if result not in {"know", "dontknow"}:
         return
 
-    today = _today_midnight_utc()
-    now = datetime.now(timezone.utc)
+    now = now or datetime.now(timezone.utc)
+    today = now.replace(hour=0, minute=0, second=0, microsecond=0)
 
     inc_doc = {"flashcard_reviews": 1}
     if result == "know":
@@ -164,6 +166,7 @@ async def update_flashcard_daily_stats(user_id: int, result: str) -> None:
             },
         },
         upsert=True,
+        session=session,
     )
 
 

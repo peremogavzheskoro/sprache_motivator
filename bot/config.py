@@ -37,6 +37,13 @@ class Settings(BaseSettings):
     # Subscription
     STRIPE_PAYMENT_LINK: str = ""  # Stripe payment link for €4/month subscription (translator only)
     ADMIN_CONTACT: str = "@reeziat"  # Admin contact for support
+    # Public free launch: cap GPT-backed trainer sentences per user per local day.
+    TRAINER_DAILY_LIMIT: int = 30
+    # Word lookups (translation + GPT explanation) in the video trainer per user per day.
+    VIDEO_LOOKUP_DAILY_LIMIT: int = 150
+    # Global safety net for the free service: estimated USD of OpenAI usage per day (0 = no cap).
+    # When reached, trainers and word explanations pause for users until the next day.
+    AI_DAILY_BUDGET_USD: float = 3.0
     
     # Cloudinary (для хранения изображений карточек)
     CLOUDINARY_URL: str = ""  # cloudinary://api_key:api_secret@cloud_name
@@ -46,6 +53,19 @@ class Settings(BaseSettings):
     WEBAPP_URL: str = ""  # URL where the web app is hosted (e.g., https://yourdomain.com)
     WEBAPP_PORT: int = 8080  # Port for the web app server
     WEBAPP_HOST: str = ""  # Hostname for nginx-proxy (extracted from WEBAPP_URL)
+    # Voice flashcards: opt-in rollout; no paid provider fallback.
+    FLASHCARDS_VOICE_ENABLED: bool = False
+    FLASHCARDS_VOICE_ADMIN_ONLY: bool = True
+    GROQ_API_KEY: str = ""
+    GOOGLE_APPLICATION_CREDENTIALS: str = ""
+    VOICE_CACHE_DIR: str = "voice_cache"
+    VOICE_CACHE_MAX_BYTES: int = 512 * 1024 * 1024
+    VOICE_USER_DAILY_LIMIT: int = 100
+    VOICE_GLOBAL_DAILY_LIMIT: int = 1800
+    VOICE_GLOBAL_MINUTE_LIMIT: int = 18
+    VOICE_GLOBAL_HOURLY_SECONDS: int = 6800
+    VOICE_GLOBAL_DAILY_SECONDS: int = 27000
+    VOICE_TTS_MONTHLY_CHAR_LIMIT: int = 3500000
     
     @property
     def redis_url(self) -> str:

@@ -237,6 +237,7 @@ def prepare_autopilot_state(
 
     computed_sets: list[dict[str, Any]] = []
     first_unresolved_index: int | None = None
+    first_available_unresolved_index: int | None = None
     current_active_index: int | None = None
     activation_blocked_today = False
 
@@ -246,6 +247,7 @@ def prepare_autopilot_state(
         stats = compute_set_counts(cards, now)
         has_cards = stats["card_count"] > 0
         unresolved = stats["new_count"] > 0 or stats["learning_count"] > 0
+        available_today = stats["new_count"] > 0 or stats["due_count"] > 0
 
         completed_at = ensure_utc_datetime(set_doc.get("completed_at"))
         if completed_at and get_user_local_date(user_doc, completed_at) == today_local:
@@ -261,10 +263,25 @@ def prepare_autopilot_state(
         if unresolved and has_cards and first_unresolved_index is None:
             first_unresolved_index = index
 
+        if unresolved and has_cards and available_today and first_available_unresolved_index is None:
+            first_available_unresolved_index = index
+
+        # A failed card is requeued by the UI even though its SRS due time is tomorrow.
+        # Keep today's active deck while that session can still be in progress. On a
+        # later local day, a deck with no available cards may yield to the next one.
+        active_today = any(
+            value is not None and get_user_local_date(user_doc, value) == today_local
+            for value in (
+                ensure_utc_datetime(set_doc.get("activated_at")),
+                ensure_utc_datetime(set_doc.get("last_studied_at")),
+                stats["latest_reviewed_at"],
+            )
+        )
         if (
             set_doc.get("deck_status") == DECK_STATUS_ACTIVE
             and unresolved
             and has_cards
+            and (available_today or active_today)
             and current_active_index is None
         ):
             current_active_index = index
@@ -279,12 +296,14 @@ def prepare_autopilot_state(
             }
         )
 
-    if current_active_index is not None:
-        active_index = current_active_index
-    elif activation_blocked_today:
+    if activation_blocked_today:
         active_index = None
+    elif current_active_index is not None:
+        active_index = current_active_index
     else:
-        active_index = first_unresolved_index
+        active_index = first_available_unresolved_index
+        if active_index is None:
+            active_index = first_unresolved_index
 
     total_new = 0
     total_learning = 0
@@ -429,6 +448,11 @@ async def get_user_flashcards_overview(
     if not mongo_service.is_ready():
         raise RuntimeError("Mongo DB is not initialized")
 
+    from bot.services import flashcards_daily_service
+    daily_overview = await flashcards_daily_service.get_overview(user_id, now=now)
+    if daily_overview is not None:
+        return daily_overview
+
     now = ensure_utc_datetime(now) or datetime.now(timezone.utc)
     users_collection = mongo_service.db().users
     flashcard_sets_collection = mongo_service.db().flashcard_sets
@@ -460,6 +484,8 @@ def _card_sort_key(card: dict[str, Any]) -> tuple[Any, ...]:
 
 
 def build_today_session_cards(overview: dict[str, Any]) -> list[dict[str, Any]]:
+    if overview.get("calendar_mode"):
+        return overview["session_cards"]
     now = overview["now"]
     cards_by_set = overview["cards_by_set"]
     active_set_id = overview["active_set"]["_id"] if overview["active_set"] else None
@@ -551,17 +577,31 @@ def serialize_flashcard_overview(overview: dict[str, Any]) -> dict[str, Any]:
         "timezone": overview["timezone"],
         "active_set": serialize_set(overview["active_set"]),
         "next_set": serialize_set(overview["next_set"]),
+        **{key: overview[key] for key in (
+            "calendar_mode", "session_id", "daily_review_limit", "remaining_cards",
+            "retry_count", "answered_attempts", "session_correct", "session_incorrect", "today_learning_count",
+            "today_carry_count", "total_cards", "completed_cards", "session_state", "next_available_at", "learning_version",
+            "phase", "learning_total", "learning_completed", "learning_remaining",
+            "review_total", "review_completed", "review_remaining",
+        ) if key in overview},
     }
 
 
-async def review_session_card(user_id: int, card_id: str, result: str, *, now: datetime | None = None) -> None:
+async def review_session_card(user_id: int, card_id: str, result: str, *, now: datetime | None = None,
+                              session_id: str | None = None, attempt: int | None = None) -> None:
     if result not in {SRS_RESULT_KNOW, SRS_RESULT_DONT_KNOW}:
         raise ValueError("Unsupported flashcard review result")
 
     if not mongo_service.is_ready():
         raise RuntimeError("Mongo DB is not initialized")
 
+    supplied_now = now
     now = ensure_utc_datetime(now) or datetime.now(timezone.utc)
+    from bot.services import flashcards_daily_service
+    overview = await flashcards_daily_service.get_overview(user_id, now=now)
+    if overview is not None:
+        await flashcards_daily_service.review(user_id, session_id, card_id, attempt, result, now=supplied_now)
+        return
     cards_collection = mongo_service.db().flashcards
     sets_collection = mongo_service.db().flashcard_sets
 

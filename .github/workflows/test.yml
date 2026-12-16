@@ -26,3 +26,17 @@ jobs:
     - name: Check Python syntax
       run: |
         python -m py_compile bot/**/*.py
+
+    - name: Flashcard regression tests
+      run: |
+        sudo apt-get update && sudo apt-get install -y ffmpeg
+        python -m pytest test_flashcards_service.py test_flashcards_daily_service.py test_flashcards_voice.py -q
+
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '20'
+
+    - name: Flashcard interface tests
+      run: |
+        node test_flashcards_daily_ui.cjs
+        node test_flashcards_voice_ui.cjs

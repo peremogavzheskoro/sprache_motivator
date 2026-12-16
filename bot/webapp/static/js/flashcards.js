@@ -13,6 +13,11 @@ tg.expand();
 // Force dark mode for this premium design
 tg.setHeaderColor('#0e100f');
 tg.setBackgroundColor('#0e100f');
+try {
+    tg.disableVerticalSwipes?.();
+} catch (error) {
+    console.warn('Telegram vertical swipe lock is not available:', error);
+}
 
 // Localization (Keeping existing structure)
 const TEXTS = {
@@ -79,7 +84,7 @@ const TEXTS = {
         learnStat: 'Учить',
         practiceStat: 'Практиковать',
         knownStat: 'Изучил',
-        startGlobalStudy: 'ПОЧАТИ',
+        startGlobalStudy: 'НАЧАТЬ',
         dueNow: 'Сейчас доступно {count} карточек к повторению',
         noDueCards: 'Сейчас нет карточек для повторения',
         swipeKnow: 'Понятно',
@@ -211,6 +216,47 @@ Object.entries(EXTRA_TEXTS).forEach(([lang, values]) => {
     Object.assign(TEXTS[lang], values);
 });
 
+Object.assign(TEXTS.ru, {
+    activeDeckLabel: 'Колода дня', todayInDeckLabel: 'Осталось сегодня',
+    todayDueLabel: 'Повторение', todayNewLabel: 'Новые', todayTotalLabel: 'Осталось карточек',
+    dueHint: 'Повторение отдельных карточек из прошлых колод.',
+    dailyLimits: 'До 15 разных слов в день: сначала недоученные, затем до 5 повторений и до 10 новых. Колода меняется каждый день.',
+    phasedLimits: 'Сначала вся колода дня, затем до 30 слов на повторение по желанию. Можно остановиться в любой момент.',
+    deckProgress: 'Колода дня: {count} из {total}', reviewProgress: 'Повторение: {count} из {total}',
+    reviewNotice: 'Колода дня завершена. Дальше — повторение по желанию.',
+    reviewOnlyNotice: 'На сегодня новых слов нет. Можно повторить старые по желанию.',
+    phasedRemaining: 'В колоде осталось: {learning} · На повторение по желанию: {review}',
+    presentationsShort: 'Показов',
+    learningCount: 'В обучении: {count}.', successLabel: 'Успешных ответов: {count}/2',
+    completedShort: 'Закреплено', completedProgress: 'Закреплено сегодня: {count} из {total}',
+    answerCount: 'Показов с ответом: {count}', pauseStudy: 'Пауза / продолжить позже',
+    waitingTitle: 'Небольшая пауза перед вспоминанием',
+    waitingText: 'Следующая карточка через {seconds} с. Прогресс сохранён — можно продолжить позже.',
+    waitingRefresh: 'Обновляем очередь…',
+    sessionRefreshed: 'Задание обновилось. Продолжаем с актуальной очередью.',
+    swipeKnow: 'Вспомнил', swipeDontKnow: 'Не вспомнил',
+});
+Object.assign(TEXTS.uk, {
+    activeDeckLabel: 'Колода дня', todayInDeckLabel: 'Залишилось сьогодні',
+    todayDueLabel: 'Повторення', todayNewLabel: 'Нові', todayTotalLabel: 'Залишилось карток',
+    dueHint: 'Повторення окремих карток із попередніх колод.',
+    dailyLimits: 'До 15 різних слів на день: спочатку недовивчені, потім до 5 повторень і до 10 нових. Колода змінюється щодня.',
+    phasedLimits: 'Спочатку вся колода дня, потім до 30 слів на повторення за бажанням. Можна зупинитися будь-коли.',
+    deckProgress: 'Колода дня: {count} із {total}', reviewProgress: 'Повторення: {count} із {total}',
+    reviewNotice: 'Колода дня завершена. Далі — повторення за бажанням.',
+    reviewOnlyNotice: 'На сьогодні нових слів немає. Можна повторити старі за бажанням.',
+    phasedRemaining: 'У колоді залишилось: {learning} · На повторення за бажанням: {review}',
+    presentationsShort: 'Показів',
+    learningCount: 'У навчанні: {count}.', successLabel: 'Успішних відповідей: {count}/2',
+    completedShort: 'Закріплено', completedProgress: 'Закріплено сьогодні: {count} із {total}',
+    answerCount: 'Показів із відповіддю: {count}', pauseStudy: 'Пауза / продовжити пізніше',
+    waitingTitle: 'Невелика пауза перед пригадуванням',
+    waitingText: 'Наступна картка через {seconds} с. Прогрес збережено — можна продовжити пізніше.',
+    waitingRefresh: 'Оновлюємо чергу…',
+    sessionRefreshed: 'Завдання оновилось. Продовжуємо з актуальною чергою.',
+    swipeKnow: 'Пригадав', swipeDontKnow: 'Не пригадав',
+});
+
 // App state
 let state = {
     userId: null,
@@ -241,6 +287,10 @@ let state = {
     isFlipped: false,
     editCardId: null,
     sessionStats: { correct: 0, incorrect: 0 },
+    dailySessionId: null,
+    reviewPending: false,
+    studyGeneration: 0,
+    studyAnswerRevision: 0,
     drag: {
         active: false,
         pointerId: null,
@@ -252,6 +302,22 @@ let state = {
         suppressClickUntil: 0,
     }
 };
+
+function lockStudyScreenVerticalSwipe(event) {
+    const studyScreen = document.getElementById('study-screen');
+    if (!studyScreen?.classList.contains('active')) {
+        return;
+    }
+
+    const editableTarget = event.target.closest?.('input, textarea, select, [contenteditable="true"]');
+    if (editableTarget || event.target.closest?.('#voice-controls')) {
+        return;
+    }
+
+    event.preventDefault();
+}
+
+document.addEventListener('touchmove', lockStudyScreenVerticalSwipe, { passive: false });
 
 // Get text by key
 function t(key, params = null) {
@@ -316,6 +382,7 @@ function applyLocalization() {
     if (confirmRename) confirmRename.textContent = t('flashcards_save');
     renderDashboard();
     updateReverseButton();
+    window.flashcardsVoice?.localize?.();
 }
 
 // API functions (Same as before)
@@ -331,14 +398,22 @@ async function apiRequest(endpoint, method = 'GET', body = null) {
     };
     if (body) options.body = JSON.stringify(body);
     const response = await fetch(`${API_BASE}${endpoint}`, options);
-    if (!response.ok) throw new Error(`API error: ${response.status}`);
+    if (!response.ok) {
+        const error = new Error(`API error: ${response.status}`);
+        error.status = response.status;
+        throw error;
+    }
     return response.json();
 }
 
 async function fetchSets() { return apiRequest('/sets'); }
 async function fetchDashboard() { return apiRequest('/dashboard'); }
 async function fetchGlobalSession() { return apiRequest('/session'); }
-async function reviewGlobalSessionCard(cardId, result) { return apiRequest('/session/review', 'POST', { card_id: cardId, result }); }
+async function reviewGlobalSessionCard(cardId, result, attempt) {
+    return apiRequest('/session/review', 'POST', {
+        card_id: cardId, result, attempt, session_id: state.dailySessionId,
+    });
+}
 async function createSet(name) { return apiRequest('/sets', 'POST', { name }); }
 async function updateSetApi(setId, name) { return apiRequest(`/sets/${setId}`, 'PUT', { name }); }
 async function deleteSetApi(setId) { return apiRequest(`/sets/${setId}`, 'DELETE'); }
@@ -441,27 +516,42 @@ function getDeckStatusClass(status) {
 function renderDashboard() {
     const dashboard = state.dashboard || {};
     const activeSet = dashboard.active_set || null;
-    const todayDueCount = dashboard.today_active_due_count ?? dashboard.today_due_count ?? 0;
+    const todayDueCount = dashboard.today_due_count ?? 0;
     const todayNewCount = dashboard.today_new_count || 0;
-    const todayTotalCount = todayDueCount + todayNewCount;
+    const todayTotalCount = dashboard.remaining_cards ?? (todayDueCount + todayNewCount);
+    const phased = dashboard.learning_version >= 3;
 
     document.getElementById('stat-new-label').textContent = t('todayNewLabel');
     document.getElementById('stat-learning-label').textContent = t('todayDueLabel');
-    document.getElementById('stat-known-label').textContent = t('todayTotalLabel');
+    document.getElementById('stat-known-label').textContent = t(dashboard.learning_version ? 'completedShort' : 'todayTotalLabel');
     document.getElementById('stat-new-value').textContent = todayNewCount;
     document.getElementById('stat-learning-value').textContent = todayDueCount;
-    document.getElementById('stat-known-value').textContent = todayTotalCount;
+    document.getElementById('stat-known-value').textContent = dashboard.learning_version
+        ? `${dashboard.completed_cards}/${dashboard.total_cards}` : todayTotalCount;
     document.getElementById('dashboard-plan-title').textContent = t('todayTitle');
     document.getElementById('dashboard-active-label').textContent = t('activeDeckLabel');
     document.getElementById('dashboard-next-label').textContent = t('todayInDeckLabel');
     document.getElementById('dashboard-active-value').textContent = activeSet?.name || t('noActiveDeck');
     document.getElementById('dashboard-next-value').textContent =
-        activeSet
-            ? t('planTodayInDeckValue', { due: todayDueCount, new: todayNewCount })
-            : t('planNoActiveDeckWork');
+        t('planTodayInDeckValue', { due: todayDueCount, new: todayNewCount }) +
+        (dashboard.learning_version ? ` · ${t('learningCount', { count: dashboard.today_learning_count || 0 })}` : '');
+    if (phased) {
+        document.getElementById('stat-new-label').textContent = t('activeDeckLabel');
+        document.getElementById('stat-new-value').textContent = `${dashboard.learning_completed}/${dashboard.learning_total}`;
+        document.getElementById('stat-learning-value').textContent = `${dashboard.review_completed}/${dashboard.review_total}`;
+        document.getElementById('stat-known-label').textContent = t('presentationsShort');
+        document.getElementById('stat-known-value').textContent = dashboard.answered_attempts;
+        document.getElementById('dashboard-next-value').textContent = t('phasedRemaining', {
+            learning: dashboard.learning_remaining, review: dashboard.review_remaining,
+        });
+    }
 
     const note = document.getElementById('dashboard-plan-note');
     const notes = [];
+    if (dashboard.calendar_mode) {
+        notes.push(t(phased ? 'phasedLimits' : 'dailyLimits'));
+        if (dashboard.learning_version) notes.push(t('answerCount', { count: dashboard.answered_attempts || 0 }));
+    }
     if (dashboard.next_set?.name && dashboard.activation_blocked_today) {
         notes.push(t('planNextDeckTomorrow', { deck: dashboard.next_set.name }));
     } else if (dashboard.next_set?.name) {
@@ -477,7 +567,7 @@ function renderDashboard() {
     }
 
     const explainer = document.getElementById('dashboard-explainer');
-    if (activeSet) {
+    if (activeSet || dashboard.calendar_mode) {
         explainer.textContent = t('dueHint');
         explainer.style.display = 'block';
     } else {
@@ -486,7 +576,7 @@ function renderDashboard() {
     }
 
     document.getElementById('start-global-study-btn').disabled =
-        todayDueCount + (dashboard.today_new_count || 0) === 0;
+        todayTotalCount === 0;
 }
 
 function hideSessionSummary() {
@@ -497,7 +587,13 @@ function hideSessionSummary() {
 
 function showSessionSummary(correct, incorrect, total) {
     const el = document.getElementById('session-summary');
-    el.textContent = t('sessionSummary', { correct, incorrect, total });
+    el.textContent = state.dashboard.learning_version
+        ? `${t('completedProgress', { count: state.dashboard.completed_cards, total: state.dashboard.total_cards })} · ${t('answerCount', { count: state.dashboard.answered_attempts })}`
+        : t('sessionSummary', { correct, incorrect, total });
+    if (state.dashboard.learning_version >= 3) {
+        const d = state.dashboard;
+        el.textContent = `${t('deckProgress', { count: d.learning_completed, total: d.learning_total })} · ${t('reviewProgress', { count: d.review_completed, total: d.review_total })} · ${t('answerCount', { count: d.answered_attempts })}`;
+    }
     el.style.display = 'block';
 }
 
@@ -724,6 +820,7 @@ async function loadDashboard() {
     try {
         const data = await fetchDashboard();
         state.dashboard = {
+            ...data,
             new: data.new || 0,
             learning: data.learning || 0,
             known: data.known || 0,
@@ -773,6 +870,7 @@ function updateStudyModeUI() {
     const studyScreen = document.getElementById('study-screen');
     const flashcard = document.getElementById('flashcard');
     const currentCard = state.currentCards[state.currentCardIndex];
+    const isLearningMode = isGlobal && state.dashboard.learning_version;
 
     prevBtn.style.display = '';
     nextBtn.style.display = '';
@@ -780,7 +878,28 @@ function updateStudyModeUI() {
     timer.style.display = '';
     timerSetup.style.display = 'none';
     studyScreen.classList.toggle('global-study-mode', isGlobal);
+    if (!isGlobal) studyScreen.classList.remove('global-waiting');
     flashcard.classList.toggle('global-swipe-enabled', isGlobal);
+    document.getElementById('shuffle-cards').style.display = isGlobal ? 'none' : '';
+    document.getElementById('pause-daily-study').style.display = isGlobal ? 'block' : 'none';
+    document.getElementById('pause-daily-study').textContent = t('pauseStudy');
+    document.getElementById('exit-study-mode').title = t('pauseStudy');
+    document.getElementById('exit-study-mode').setAttribute('aria-label', t('pauseStudy'));
+    const progress = document.getElementById('study-daily-progress');
+    progress.style.display = isLearningMode ? 'block' : 'none';
+    if (isLearningMode) {
+        document.getElementById('card-counter').textContent = `${state.dashboard.completed_cards}/${state.dashboard.total_cards}`;
+        progress.textContent = `${t('completedProgress', { count: state.dashboard.completed_cards, total: state.dashboard.total_cards })} · ${t('answerCount', { count: state.dashboard.answered_attempts })}`;
+        if (state.dashboard.learning_version >= 3) {
+            const d = state.dashboard;
+            const phase = d.phase === 'learning' ? 'learning' : 'review';
+            const count = d[`${phase}_completed`], total = d[`${phase}_total`];
+            document.getElementById('card-counter').textContent = `${count}/${total}`;
+            const notice = phase === 'review' ? t(d.learning_total ? 'reviewNotice' : 'reviewOnlyNotice') + '\n' : '';
+            progress.textContent = notice + t(phase === 'learning' ? 'deckProgress' : 'reviewProgress', { count, total }) +
+                ` · ${t('answerCount', { count: d.answered_attempts })}`;
+        }
+    }
 
     if (prevLabel) {
         prevLabel.textContent = isGlobal ? t('swipeDontKnow') : '';
@@ -796,20 +915,102 @@ function updateStudyModeUI() {
     nextBtn.setAttribute('aria-label', isGlobal ? t('swipeKnow') : t('next'));
 
     if (isGlobal) {
-        context.textContent = currentCard?.set_name ? `${t('deckLabel')}: ${currentCard.set_name}` : '';
+        context.textContent = currentCard?.set_name
+            ? `${t('deckLabel')}: ${currentCard.set_name}` + (isLearningMode
+                ? ` · ${currentCard.requires_learning ? t('successLabel', { count: currentCard.success_streak }) : t('todayDueLabel')}` : '')
+            : '';
         context.style.display = currentCard?.set_name ? 'block' : 'none';
     } else {
         context.style.display = 'none';
     }
 }
 
+let learningWaitTimer = null;
+let learningRefreshPending = false;
+function stopLearningWait() {
+    clearInterval(learningWaitTimer);
+    learningWaitTimer = null;
+}
+
+function acceptGlobalSession(data) {
+    state.dailySessionId = data.session_id || null;
+    state.currentCards = data.cards || [];
+    state.currentCardIndex = 0;
+    if (data.dashboard) {
+        state.dashboard = data.dashboard;
+        state.sessionStats = {
+            correct: data.dashboard.session_correct || 0,
+            incorrect: data.dashboard.session_incorrect || 0,
+        };
+        renderDashboard();
+    }
+}
+
+function renderGlobalSession() {
+    stopLearningWait();
+    const waiting = state.dashboard.session_state === 'waiting' && state.currentCards.length === 0;
+    document.getElementById('study-screen').classList.toggle('global-waiting', waiting);
+    updateStudyModeUI();
+    if (!waiting) {
+        renderStudyCard();
+        window.flashcardsVoice?.cardReady();
+        return;
+    }
+    document.getElementById('study-waiting-title').textContent = t('waitingTitle');
+    let retryAfter = 0;
+    const tick = () => {
+        const seconds = Math.max(0, Math.ceil((Date.parse(state.dashboard.next_available_at) - Date.now()) / 1000));
+        document.getElementById('study-waiting-text').textContent = seconds > 0
+            ? t('waitingText', { seconds }) : t('waitingRefresh');
+        if (!seconds && Date.now() >= retryAfter && !document.hidden) {
+            retryAfter = Date.now() + 5000;
+            refreshStudySession();
+        }
+    };
+    learningWaitTimer = setInterval(tick, 1000);
+    tick();
+}
+
+async function refreshStudySession() {
+    if (window.flashcardsVoice?.busy) return;
+    if (state.studyMode !== 'global' || state.reviewPending || learningRefreshPending || document.hidden) return;
+    learningRefreshPending = true;
+    const generation = state.studyGeneration;
+    const answerRevision = state.studyAnswerRevision;
+    try {
+        const data = await fetchGlobalSession();
+        if (generation !== state.studyGeneration || answerRevision !== state.studyAnswerRevision || state.reviewPending) return;
+        const previous = state.currentCards[0];
+        const sameCard = state.dailySessionId === data.session_id && previous &&
+            previous._id === data.cards?.[0]?._id && previous.attempt === data.cards?.[0]?.attempt;
+        acceptGlobalSession(data);
+        if (!state.currentCards.length && state.dashboard.session_state !== 'waiting') {
+            await finishGlobalStudySession();
+        } else if (sameCard) {
+            updateStudyModeUI();
+        } else {
+            state.isFlipped = false;
+            resetSwipeBadges();
+            renderGlobalSession();
+        }
+    } catch (error) {
+        console.warn('Could not refresh learning queue:', error);
+    } finally {
+        learningRefreshPending = false;
+    }
+}
+
 async function startGlobalStudySession() {
+    const generation = ++state.studyGeneration;
+    stopLearningWait();
     try {
         hideSessionSummary();
         const data = await fetchGlobalSession();
+        if (generation !== state.studyGeneration) return;
         const cards = data.cards || [];
+        acceptGlobalSession(data);
 
-        if (cards.length === 0) {
+        if (cards.length === 0 && data.dashboard?.session_state !== 'waiting') {
             tg.showAlert(t('noDueCards'));
             return;
         }
@@ -820,10 +1021,12 @@ async function startGlobalStudySession() {
         state.studyMode = 'global';
         state.studyReversed = false;
         state.isFlipped = false;
-        state.sessionStats = { correct: 0, incorrect: 0 };
+        state.sessionStats = {
+            correct: data.dashboard?.session_correct || 0,
+            incorrect: data.dashboard?.session_incorrect || 0,
+        };
         resetSwipeBadges();
-        renderStudyCard();
-        updateStudyModeUI();
+        renderGlobalSession();
         showScreen('study-screen');
         gsap.from('#flashcard', { y: 100, opacity: 0, duration: 0.8, ease: 'back.out(1.7)' });
     } catch (error) {
@@ -833,11 +1036,12 @@ async function startGlobalStudySession() {
 }
 
 async function finishGlobalStudySession() {
+    window.flashcardsVoice?.stop();
     const total = state.sessionStats.correct + state.sessionStats.incorrect;
+    const generation = state.studyGeneration;
+    stopLearningWait();
     stopTimer();
     resetSwipeBadges();
-    await loadSets();
-    await loadDashboard();
     showSessionSummary(state.sessionStats.correct, state.sessionStats.incorrect, total);
     state.studyMode = 'set';
     state.currentCards = [];
@@ -845,6 +1049,8 @@ async function finishGlobalStudySession() {
     state.isFlipped = false;
     showScreen('sets-screen');
     tg.HapticFeedback.notificationOccurred('success');
+    await loadSets();
+    if (generation === state.studyGeneration) await loadDashboard();
 }
 
 function getGlobalRequeueIndex(queueLength) {
@@ -892,39 +1098,56 @@ function applyGlobalReviewToDashboard(card, result) {
 
 async function handleGlobalSessionReview(result) {
     const card = state.currentCards[state.currentCardIndex];
-    if (!card) return;
+    if (!card || state.reviewPending) return;
+    state.reviewPending = true;
+    ++state.studyAnswerRevision;
+    const generation = state.studyGeneration;
 
     try {
-        await reviewGlobalSessionCard(card._id, result);
-        applyGlobalReviewToDashboard(card, result);
-
-        if (result === 'know') {
-            state.sessionStats.correct += 1;
+        const response = await reviewGlobalSessionCard(card._id, result, card.attempt);
+        if (generation !== state.studyGeneration) return;
+        if (response.dashboard?.calendar_mode) {
+            acceptGlobalSession(response);
         } else {
-            state.sessionStats.incorrect += 1;
+            // Compatibility on the rollout day, before the user's local midnight.
+            applyGlobalReviewToDashboard(card, result);
+            state.sessionStats[result === 'know' ? 'correct' : 'incorrect'] += 1;
+            const [reviewedCard] = state.currentCards.splice(state.currentCardIndex, 1);
+            if (result !== 'know' && reviewedCard) {
+                const requeueIndex = getGlobalRequeueIndex(state.currentCards.length);
+                state.currentCards.splice(requeueIndex, 0, reviewedCard);
+            }
         }
 
-        const [reviewedCard] = state.currentCards.splice(state.currentCardIndex, 1);
-        if (result !== 'know' && reviewedCard) {
-            const requeueIndex = getGlobalRequeueIndex(state.currentCards.length);
-            state.currentCards.splice(requeueIndex, 0, reviewedCard);
-        }
-
-        if (state.currentCards.length === 0) {
+        if (state.currentCards.length === 0 && state.dashboard.session_state !== 'waiting') {
             await finishGlobalStudySession();
-            return;
+            return true;
         }
 
         state.currentCardIndex = 0;
         state.isFlipped = false;
         resetSwipeBadges();
-        renderStudyCard();
-        updateStudyModeUI();
+        renderGlobalSession();
         gsap.fromTo('#flashcard', { x: 80, opacity: 0.5 }, { x: 0, opacity: 1, duration: 0.35, ease: 'power2.out' });
         tg.HapticFeedback.notificationOccurred('success');
+        return true;
     } catch (error) {
+        if (generation !== state.studyGeneration) return;
         console.error('Error reviewing global session card:', error);
-        tg.showAlert(t('errorEditCard'));
+        if (error.status === 409) {
+            window.flashcardsVoice?.pause(t('voiceSessionChanged'));
+            // Another device, deleted card, or local midnight: fetch the authoritative queue.
+            stopTimer();
+            state.currentCards = [];
+            state.studyMode = 'set';
+            showScreen('sets-screen');
+            await startGlobalStudySession();
+        } else {
+            tg.showAlert(t('errorEditCard'));
+        }
+        return false;
+    } finally {
+        state.reviewPending = false;
     }
 }
 
@@ -1284,6 +1507,7 @@ function startStudy() {
 }
 
 function nextCard() {
+    if (window.flashcardsVoice?.active) return;
     if (state.studyMode === 'global') {
         resolveGlobalSwipe('know', 'right');
         return;
@@ -1318,6 +1542,7 @@ function nextCard() {
 }
 
 function prevCard() {
+    if (window.flashcardsVoice?.active) return;
     if (state.studyMode === 'global') {
         resolveGlobalSwipe('dontknow', 'left');
         return;
@@ -1351,6 +1576,7 @@ function prevCard() {
 }
 
 function flipCard() {
+    if (window.flashcardsVoice?.active) return;
     if (Date.now() < state.drag.suppressClickUntil) return;
     // Toggle state
     state.isFlipped = !state.isFlipped;
@@ -1369,6 +1595,18 @@ function flipCard() {
 }
 
 function exitStudyMode() {
+    window.flashcardsVoice?.stop();
+    ++state.studyGeneration;
+    stopLearningWait();
+    if (state.studyMode === 'global') {
+        stopTimer();
+        state.studyMode = 'set';
+        state.currentCards = [];
+        resetSwipeBadges();
+        showScreen('sets-screen');
+        Promise.all([loadSets(), loadDashboard()]);
+        return;
+    }
     // Stop and reset the timer
     stopTimer();
     document.getElementById('timer-setup').style.display = 'none';
@@ -1394,6 +1632,7 @@ function exitStudyMode() {
 }
 
 function toggleReverse() {
+    if (window.flashcardsVoice?.active) return;
     state.studyReversed = !state.studyReversed;
     state.isFlipped = false;
     updateReverseButton();
@@ -1418,6 +1657,8 @@ function shuffleArrayInPlace(arr) {
 }
 
 function shuffleStudyCards() {
+    if (window.flashcardsVoice?.active) return;
+    if (state.studyMode === 'global') return;
     if (!state.currentCards || state.currentCards.length < 2) return;
     
     // Animation specific to shuffle
@@ -1569,6 +1810,7 @@ function resetGlobalSwipePosition(animated = true) {
 }
 
 async function resolveGlobalSwipe(result, direction) {
+    if (window.flashcardsVoice?.active) return;
     state.drag.active = false;
     state.drag.moved = false;
     state.drag.suppressClickUntil = Date.now() + 250;
@@ -1580,6 +1822,7 @@ async function resolveGlobalSwipe(result, direction) {
 }
 
 function beginGlobalDrag(pointerId, startX, startY) {
+    if (window.flashcardsVoice?.active) return;
     if (state.studyMode !== 'global') return;
     state.drag.active = true;
     state.drag.pointerId = pointerId;
@@ -1700,5 +1943,27 @@ async function init() {
         if (loadingEl) loadingEl.remove();
     }
 }
+
+let dashboardRefreshPending = false;
+async function refreshDailyDashboard() {
+    if (document.hidden || dashboardRefreshPending || state.reviewPending ||
+        !document.getElementById('sets-screen')?.classList.contains('active')) return;
+    dashboardRefreshPending = true;
+    try {
+        const previousDate = state.dashboard.today_local_date;
+        await loadDashboard();
+        if (previousDate !== state.dashboard.today_local_date) await loadSets();
+    } finally {
+        dashboardRefreshPending = false;
+    }
+}
+document.getElementById('pause-daily-study').addEventListener('click', exitStudyMode);
+const refreshVisibleStudy = () => {
+    refreshDailyDashboard();
+    refreshStudySession();
+};
+window.addEventListener('focus', refreshVisibleStudy);
+document.addEventListener('visibilitychange', refreshVisibleStudy);
+setInterval(refreshDailyDashboard, 60000);
 
 init();

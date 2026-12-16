@@ -65,6 +65,7 @@
                     <span id="start-global-study-text">ПОЧАТИ</span>
                 </button>
             </section>
+            <button id="start-voice-study" class="btn-secondary" type="button" hidden>Голосовое обучение</button>
             <div id="session-summary" class="session-summary" style="display: none;"></div>
             <div id="sets-list" class="sets-list">
                 <!-- Sets will be rendered here -->
@@ -137,6 +138,12 @@
                 </div>
             </div>
             
+            <div id="study-daily-progress" class="study-daily-progress" style="display:none;"></div>
+            <div id="study-waiting" class="study-waiting" role="status">
+                <i class="ph ph-hourglass"></i>
+                <h2 id="study-waiting-title"></h2>
+                <p id="study-waiting-text"></p>
+            </div>
             <div class="card-container">
                 <!-- Card Stack Effect -->
                 <div class="card-stack-bg card-stack-2"></div>
@@ -176,6 +183,17 @@
                 </button>
             </div>
             <div id="study-card-context" class="study-card-context" style="display:none;"></div>
+            <section id="voice-controls" class="voice-controls" hidden>
+                <p id="voice-status" role="status" aria-live="polite"></p>
+                <p id="voice-transcript"></p>
+                <p id="voice-answer"></p>
+                <div class="voice-buttons">
+                    <button id="voice-repeat" class="btn-secondary" type="button"></button>
+                    <button id="voice-unknown" class="btn-secondary" type="button"></button>
+                    <button id="voice-pause" class="btn-secondary" type="button"></button>
+                </div>
+            </section>
+            <button id="pause-daily-study" class="btn-secondary pause-daily-study" type="button" style="display:none;">Пауза / продолжить позже</button>
             
             <!-- Footer removed -->
         </div>
@@ -273,6 +291,22 @@
         </div>
 
     </div>
+    <div id="voice-setup-modal" class="modal">
+        <div class="modal-content">
+            <h2 id="voice-setup-title"></h2>
+            <label id="voice-german-label" for="voice-german-side"></label>
+            <select id="voice-german-side"><option value="front"></option><option value="back"></option></select>
+            <label id="voice-direction-label" for="voice-question-side"></label>
+            <select id="voice-question-side"><option value="front"></option><option value="back"></option></select>
+            <p id="voice-disclosure"></p>
+            <p id="voice-setup-error" role="alert"></p>
+            <div class="modal-actions">
+                <button id="voice-cancel" class="btn-secondary" type="button"></button>
+                <button id="voice-start" class="btn-primary" type="button"></button>
+            </div>
+        </div>
+    </div>
     <script src="/static/js/flashcards.js?v=__FLASHCARDS_JS_VERSION__"></script>
+    <script src="/static/js/flashcards_voice.js?v=__VOICE_JS_VERSION__"></script>
 </body>
 </html>

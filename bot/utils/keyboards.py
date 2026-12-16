@@ -31,6 +31,7 @@ ADMIN_MENU_BUTTON_KEYS = (
     "btn_user_rating",
     "btn_user_access",
     "btn_ai_costs",
+    "btn_sources",
     "btn_back",
 )
 
@@ -156,7 +157,7 @@ def get_admin_menu_keyboard(lang: str) -> ReplyKeyboardMarkup:
     for key in ADMIN_MENU_BUTTON_KEYS:
         builder.button(text=get_text(lang, key))
 
-    builder.adjust(2, 2, 2, 1)
+    builder.adjust(2, 2, 2, 2)
     return builder.as_markup(resize_keyboard=True)
 
 

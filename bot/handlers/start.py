@@ -2,7 +2,7 @@ import html
 import logging
 
 from aiogram import Router, F
-from aiogram.filters import Command, CommandStart
+from aiogram.filters import Command, CommandObject, CommandStart
 from aiogram.types import Message, CallbackQuery
 from aiogram.fsm.context import FSMContext
 
@@ -25,7 +25,7 @@ from bot.utils.keyboards import (
     get_onboarding_done_keyboard,
     get_onboarding_learning_language_keyboard,
 )
-from bot.services import starter_decks, usage_limits
+from bot.services import acquisition, starter_decks, usage_limits
 from bot.config import settings
 
 
@@ -62,6 +62,7 @@ async def _notify_admins_about_new_user(bot, user) -> None:
         f"Username: @{user.username or 'N/A'}",
         f"Telegram ID: {user.telegram_id}",
         f"Interface: {user.interface_language.value} · Learning: {user.learning_language.value}",
+        f"Source: {acquisition.source_label((getattr(user, '_doc', None) or {}).get('source'))}",
     ]
     for admin_id in settings.admin_id_list:
         try:
@@ -75,7 +76,7 @@ async def _notify_admins_about_new_user(bot, user) -> None:
 
 
 @router.message(CommandStart())
-async def cmd_start(message: Message, state: FSMContext):
+async def cmd_start(message: Message, state: FSMContext, command: CommandObject = None):
     """Entry point: onboarding for new users, main menu for everyone else."""
     await _clear_states(message.from_user.id, state)
 
@@ -106,6 +107,11 @@ async def cmd_start(message: Message, state: FSMContext):
 
         if user.status == UserStatus.PENDING:
             # PENDING now means "onboarding not finished yet".
+            # A labelled link (t.me/<bot>?start=threads) tells which channel brought them.
+            await acquisition.record_source(
+                message.from_user.id,
+                acquisition.normalize_source(command.args if command else None),
+            )
             await message.answer(
                 FIRST_GREETING.format(name=html.escape(_display_name(message.from_user))),
                 parse_mode="HTML",

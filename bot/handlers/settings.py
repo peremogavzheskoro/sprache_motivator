@@ -204,7 +204,7 @@ async def support_message(message: Message, state: FSMContext):
         
         lang = user.interface_language.value
         await message.answer(
-            get_text(lang, "support_prompt"),
+            get_text(lang, "support_prompt").format(contact=settings.ADMIN_CONTACT),
             reply_markup=get_cancel_keyboard(lang)
         )
         await state.set_state(SupportStates.waiting_for_message)
@@ -269,18 +269,17 @@ async def receive_support_message(message: Message, state: FSMContext):
         user_info += f"👤 {user.first_name or ''} {user.last_name or ''}\n"
         user_info += f"@{user.username or 'N/A'}\n"
         user_info += f"ID: {user.telegram_id}\n"
-        message_preview = message.text or "[non-text message]"
-        user_info += f"\n💬 Повідомлення:\n{message_preview}" if lang == "uk" else f"\n💬 Сообщение:\n{message_preview}"
-        
+        message_preview = message.text or "[фото / файл / голосове — нижче]"
+        user_info += f"\n💬 Повідомлення:\n{message_preview}"
+        user_info += "\n\n↩️ Щоб відповісти, зробіть reply на це повідомлення."
+
         for admin_id in settings.admin_id_list:
             try:
-                # Send user info and forward the actual message
-                sent_msg = await message.bot.send_message(
-                    admin_id,
-                    user_info
-                )
-                # Copy the message so admin can reply to it
-                await message.copy_to(admin_id, reply_to_message_id=sent_msg.message_id)
+                # The card carries the user's ID, so a reply to it reaches the user.
+                sent_msg = await message.bot.send_message(admin_id, user_info)
+                # Text is already in the card; anything else (photo, voice, file) follows it.
+                if not message.text:
+                    await message.copy_to(admin_id, reply_to_message_id=sent_msg.message_id)
             except Exception as e:
                 import logging
                 logging.getLogger(__name__).error(f"Failed to forward support message to admin {admin_id}: {e}")
@@ -297,6 +296,9 @@ async def handle_admin_reply(message: Message):
     
     # Get the original message that admin is replying to
     replied_to = message.reply_to_message
+    # A reply to the copied photo/file is pointed at its card, which holds the ID.
+    if replied_to and not (replied_to.text or "").count("ID:") and replied_to.reply_to_message:
+        replied_to = replied_to.reply_to_message
     if not replied_to or not replied_to.text:
         return
     

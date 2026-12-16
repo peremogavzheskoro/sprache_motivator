@@ -88,9 +88,10 @@ def lookup_env(monkeypatch):
     redis = _FakeRedis()
     calls = []
 
-    async def fake_lookup(payload):
-        calls.append(payload)
-        return {"translation": "дім", "explanation": "noun", "surfaceForm": payload["surfaceForm"]}
+    async def fake_lookup(payload, explain=True):
+        calls.append(dict(payload, explain=explain))
+        return {"translation": "дім", "explanation": "noun" if explain else "",
+                "surfaceForm": payload["surfaceForm"]}
 
     users = _Users([
         {"telegram_id": 1, "status": "approved", "interface_language": "uk"},
@@ -128,6 +129,18 @@ def test_lookups_are_limited_but_cached_words_are_free(lookup_env):
         _lookup(lookup_env, 1, "Baum")
     assert "2" in limit.value.text
     assert [c["surfaceForm"] for c in lookup_env.calls] == ["Haus", "Auto"]
+
+
+def test_budget_pause_skips_paid_explanation_and_does_not_cache_it(lookup_env):
+    from bot.services import usage_tracker
+
+    async def spent():
+        return True
+
+    lookup_env.monkeypatch.setattr(usage_tracker, "budget_exceeded", spent)
+    _lookup(lookup_env, 1, "Haus")
+    _lookup(lookup_env, 1, "Haus")
+    assert [c["explain"] for c in lookup_env.calls] == [False, False]
 
 
 class _Cursor:

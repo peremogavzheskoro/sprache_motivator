@@ -569,6 +569,8 @@ async def show_hint(callback: CallbackQuery):
 
 async def send_training_task(bot, user_id: int):
     """Send a training task to user (called by scheduler)"""
+    from bot.services.usage_tracker import current_actor
+    current_actor.set(user_id)  # scheduler job: attribute AI cost to this user
     from bot.services.redis_service import redis_service
     import random
     
@@ -578,6 +580,8 @@ async def send_training_task(bot, user_id: int):
         if not user.daily_trainer_enabled or user.status != UserStatus.APPROVED:
             return
 
+        if await usage_limits.ai_paused(user):
+            return  # global AI budget spent for today
         if not await usage_limits.try_consume_trainer_sentence(user):
             # Daily GPT budget for this user is spent; skip silently, scheduler retries tomorrow.
             return

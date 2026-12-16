@@ -334,18 +334,22 @@ async def subtitle_lookup(request: web.Request) -> web.Response:
     if cached is not None:
         return web.json_response(cached)
 
+    from bot.services.usage_tracker import current_actor
+    current_actor.set(user_id)
     if not await usage_limits.try_consume_video_lookup(user):
         raise web.HTTPTooManyRequests(
             text=LOOKUP_TEXTS[lang]["limit"].format(limit=usage_limits.video_lookup_daily_limit())
         )
 
+    explain = not await usage_limits.ai_paused(user)
     try:
-        card = await subtitle_service.lookup_word(payload)
+        card = await subtitle_service.lookup_word(payload, explain=explain)
     except Exception as exc:
         logger.error("subtitle_lookup error: %s", exc)
         raise web.HTTPInternalServerError(text=LOOKUP_TEXTS[lang]["failed"])
 
-    if card.get("translation"):
+    # Cache complete cards only, so a budget pause never sticks an empty explanation for 30 days.
+    if card.get("translation") and (card.get("explanation") or not settings.OPENAI_API_KEY):
         await _cache_set(cache_key, card)
     return web.json_response(card)
 

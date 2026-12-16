@@ -90,6 +90,9 @@ async def main():
         storage = MemoryStorage()
         
     dp = Dispatcher(storage=storage)
+    # Attribute AI usage to the user behind each update.
+    from bot.middlewares.usage_actor import UsageActorMiddleware
+    dp.update.outer_middleware(UsageActorMiddleware())
     
     # Register handlers (order matters - more specific handlers first)
     # Errors bubble up from feature routers to the dispatcher, so the handler lives here.
@@ -109,6 +112,8 @@ async def main():
     # Start new scheduler service with individual user scheduling
     logger.info("Starting scheduler service...")
     scheduler_service.set_bot(bot)
+    from bot.services import usage_tracker
+    usage_tracker.set_bot(bot)
     await scheduler_service.start()
 
     # Prepare the fixed 20-video trainer catalog before users need it.

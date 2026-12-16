@@ -12,6 +12,7 @@ from bot.locales.texts import get_text
 from bot.utils.keyboards import (
     get_admin_menu_keyboard,
     get_admin_menu_button_texts,
+    get_button_texts,
     get_user_approval_keyboard,
     get_broadcast_confirm_keyboard,
     get_main_menu_button_texts,
@@ -389,6 +390,19 @@ async def reject_user(callback: CallbackQuery):
             await callback.message.edit_text(get_text(lang, "user_rejected"))
     
     await callback.answer()
+
+
+@router.message(F.text.in_(get_button_texts("btn_ai_costs")))
+async def show_ai_costs(message: Message, state: FSMContext):
+    """Who used the paid AI features today, what for, and what it cost."""
+    if not is_admin(message.from_user.id):
+        return
+    await state.clear()
+    async with async_session_maker() as session:
+        user = await UserService.get_or_create_user(session, message.from_user.id)
+        lang = user.interface_language.value
+    from bot.services import usage_tracker
+    await message.answer(await usage_tracker.build_report(lang), parse_mode="HTML")
 
 
 @router.message(F.text.in_([

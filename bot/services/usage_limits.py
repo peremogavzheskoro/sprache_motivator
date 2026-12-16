@@ -35,6 +35,14 @@ def is_exempt(user) -> bool:
     return getattr(user, "telegram_id", None) in settings.admin_id_list
 
 
+async def ai_paused(user) -> bool:
+    """True when the global daily AI budget is spent (admins are never paused)."""
+    if is_exempt(user):
+        return False
+    from bot.services import usage_tracker
+    return await usage_tracker.budget_exceeded()
+
+
 def video_lookup_daily_limit() -> int:
     return max(0, int(settings.VIDEO_LOOKUP_DAILY_LIMIT))
 

@@ -280,6 +280,10 @@ async def send_express_task(user_id: int, bot, chat_id: int):
             return
         
         lang = user.interface_language.value
+        if await usage_limits.ai_paused(user):
+            await redis_service.clear_user_state(user_id)
+            await bot.send_message(chat_id, get_text(lang, "ai_paused"))
+            return
         if not await usage_limits.try_consume_trainer_sentence(user):
             await redis_service.clear_user_state(user_id)
             await bot.send_message(

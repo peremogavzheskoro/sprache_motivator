@@ -41,6 +41,9 @@ class Settings(BaseSettings):
     TRAINER_DAILY_LIMIT: int = 30
     # Word lookups (translation + GPT explanation) in the video trainer per user per day.
     VIDEO_LOOKUP_DAILY_LIMIT: int = 150
+    # Global safety net for the free service: estimated USD of OpenAI usage per day (0 = no cap).
+    # When reached, trainers and word explanations pause for users until the next day.
+    AI_DAILY_BUDGET_USD: float = 3.0
     
     # Cloudinary (для хранения изображений карточек)
     CLOUDINARY_URL: str = ""  # cloudinary://api_key:api_secret@cloud_name

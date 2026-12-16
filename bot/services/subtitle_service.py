@@ -1084,7 +1084,7 @@ async def translate_text(
     return text  # unreachable, but satisfies type checker
 
 
-async def lookup_word(payload: dict) -> dict:
+async def lookup_word(payload: dict, explain: bool = True) -> dict:
     """
     Translate and (optionally) explain a clicked word.
 
@@ -1124,9 +1124,9 @@ async def lookup_word(payload: dict) -> dict:
         except Exception as exc:
             logger.warning("word translation failed: %s", exc)
 
-    # 3. Optional OpenAI explanation
+    # 3. Optional OpenAI explanation (skipped when the daily AI budget is spent)
     explanation = ""
-    if settings.OPENAI_API_KEY:
+    if explain and settings.OPENAI_API_KEY:
         context_parts = [p for p in [prev_cue, cue_text, next_cue] if p]
         context_text = " … ".join(context_parts)
         try:
@@ -1192,4 +1192,6 @@ async def _openai_explain(
         max_tokens=200,
         temperature=0.4,
     )
+    from bot.services import usage_tracker
+    await usage_tracker.record("video_explain", "gpt-4o-mini", getattr(resp, "usage", None))
     return resp.choices[0].message.content.strip()

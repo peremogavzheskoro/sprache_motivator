@@ -63,6 +63,15 @@ class SchedulerService:
             replace_existing=True
         )
         
+        # AI cost summary for admins at the end of the day (Berlin time).
+        from bot.services import usage_tracker
+        self.scheduler.add_job(
+            usage_tracker.send_daily_report,
+            CronTrigger(hour=23, minute=30, timezone='Europe/Berlin'),
+            id='ai_usage_report',
+            replace_existing=True
+        )
+
         self.scheduler.start()
         logger.info("Scheduler started with individual user scheduling")
     

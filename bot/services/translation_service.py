@@ -26,7 +26,8 @@ class TranslationService:
     ]
     
     def __init__(self):
-        self.client = AsyncOpenAI(api_key=settings.OPENAI_API_KEY)
+        # Fail fast: a user waiting in chat should not hang for minutes on an API outage.
+        self.client = AsyncOpenAI(api_key=settings.OPENAI_API_KEY, timeout=30.0, max_retries=1)
         self.german_articles = {
             "der": "masculine",
             "die": "feminine", 

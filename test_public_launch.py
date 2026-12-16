@@ -60,7 +60,7 @@ def test_public_texts_exist_in_both_languages():
 
 
 def test_texts_render_and_html_is_balanced():
-    kwargs = dict(limit=30, remaining=12, learning_lang="німецьку", name="@test", decks=5)
+    kwargs = dict(limit=30, remaining=12, learning_lang="німецьку", name="@test", decks=5, shown=30, total=42)
     for lang in LANGS:
         for key in PUBLIC_TEXTS[lang]:
             text = get_text(lang, key, **kwargs)

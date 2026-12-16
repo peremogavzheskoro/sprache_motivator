@@ -1161,7 +1161,7 @@ async def _openai_explain(
 ) -> str:
     from openai import AsyncOpenAI
 
-    client = AsyncOpenAI(api_key=settings.OPENAI_API_KEY)
+    client = AsyncOpenAI(api_key=settings.OPENAI_API_KEY, timeout=20.0, max_retries=1)
 
     lang_names = {"de": "German", "en": "English", "fr": "French",
                   "es": "Spanish", "it": "Italian"}

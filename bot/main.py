@@ -11,7 +11,7 @@ from bot.models.database import init_db, async_session_maker
 from bot.services.redis_service import redis_service
 from bot.services.database_service import UserService
 from bot.services.scheduler_service import scheduler_service
-from bot.handlers import start, translator, trainer, settings as settings_handler, admin, friends, express_trainer, flashcards, subtitle_trainer
+from bot.handlers import errors, start, translator, trainer, settings as settings_handler, admin, friends, express_trainer, flashcards, subtitle_trainer
 from bot.models.database import UserStatus
 from bot.services import mongo_service, cloudinary_service
 
@@ -92,6 +92,8 @@ async def main():
     dp = Dispatcher(storage=storage)
     
     # Register handlers (order matters - more specific handlers first)
+    # Errors bubble up from feature routers to the dispatcher, so the handler lives here.
+    dp.errors.register(errors.handle_error)
     dp.include_router(start.router)
     dp.include_router(translator.router)
     dp.include_router(settings_handler.router)

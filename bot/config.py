@@ -39,6 +39,8 @@ class Settings(BaseSettings):
     ADMIN_CONTACT: str = "@reeziat"  # Admin contact for support
     # Public free launch: cap GPT-backed trainer sentences per user per local day.
     TRAINER_DAILY_LIMIT: int = 30
+    # Word lookups (translation + GPT explanation) in the video trainer per user per day.
+    VIDEO_LOOKUP_DAILY_LIMIT: int = 150
     
     # Cloudinary (для хранения изображений карточек)
     CLOUDINARY_URL: str = ""  # cloudinary://api_key:api_secret@cloud_name

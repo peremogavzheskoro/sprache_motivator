@@ -23,8 +23,8 @@ def _local_date(user) -> str:
     return datetime.now(zone).date().isoformat()
 
 
-def _quota_key(user) -> str:
-    return f"trainer_quota:{user.telegram_id}:{_local_date(user)}"
+def _quota_key(user, feature: str = "trainer") -> str:
+    return f"{feature}_quota:{user.telegram_id}:{_local_date(user)}"
 
 
 def trainer_daily_limit() -> int:
@@ -35,15 +35,27 @@ def is_exempt(user) -> bool:
     return getattr(user, "telegram_id", None) in settings.admin_id_list
 
 
+def video_lookup_daily_limit() -> int:
+    return max(0, int(settings.VIDEO_LOOKUP_DAILY_LIMIT))
+
+
+async def try_consume_video_lookup(user) -> bool:
+    """Reserve one word lookup in the video trainer for today."""
+    return await _try_consume(user, "video_lookup", video_lookup_daily_limit())
+
+
 async def try_consume_trainer_sentence(user) -> bool:
     """Reserve one trainer sentence for today. Returns False when the limit is reached.
 
     Fails open if Redis is unavailable so a cache outage never blocks learning.
     """
+    return await _try_consume(user, "trainer", trainer_daily_limit())
+
+
+async def _try_consume(user, feature: str, limit: int) -> bool:
     if is_exempt(user):
         return True
-    limit = trainer_daily_limit()
-    key = _quota_key(user)
+    key = _quota_key(user, feature)
     try:
         used = await redis_service.redis.incr(key)
         if used == 1:
@@ -53,7 +65,7 @@ async def try_consume_trainer_sentence(user) -> bool:
             return False
         return True
     except Exception as exc:  # pragma: no cover - defensive
-        logger.warning("Trainer quota check failed for %s: %s", getattr(user, "telegram_id", "?"), exc)
+        logger.warning("%s quota check failed for %s: %s", feature, getattr(user, "telegram_id", "?"), exc)
         return True
 
 

@@ -21,6 +21,7 @@ from bot.services import mongo_service, cloudinary_service
 from bot.services.database_service import UserService
 from bot.models.database import async_session_maker
 import bot.services.subtitle_service as subtitle_service
+from bot.services import usage_limits
 import bot.services.flashcards_service as flashcards_service
 
 logger = logging.getLogger(__name__)
@@ -319,16 +320,128 @@ async def subtitle_lookup(request: web.Request) -> web.Response:
     except Exception:
         raise web.HTTPBadRequest(text="Invalid JSON body")
 
+    payload = sanitize_lookup_payload(payload)
     if not payload.get("surfaceForm"):
         raise web.HTTPBadRequest(text="'surfaceForm' is required")
+
+    user = await get_registered_user(user_id)
+    if user is None:
+        raise web.HTTPForbidden(text=LOOKUP_TEXTS["uk"]["not_registered"])
+    lang = "ru" if user.interface_language == "ru" else "uk"
+
+    cache_key = lookup_cache_key(payload)
+    cached = await _cache_get(cache_key)
+    if cached is not None:
+        return web.json_response(cached)
+
+    if not await usage_limits.try_consume_video_lookup(user):
+        raise web.HTTPTooManyRequests(
+            text=LOOKUP_TEXTS[lang]["limit"].format(limit=usage_limits.video_lookup_daily_limit())
+        )
 
     try:
         card = await subtitle_service.lookup_word(payload)
     except Exception as exc:
         logger.error("subtitle_lookup error: %s", exc)
-        raise web.HTTPInternalServerError(text="Не вдалося перекласти слово.")
+        raise web.HTTPInternalServerError(text=LOOKUP_TEXTS[lang]["failed"])
 
+    if card.get("translation"):
+        await _cache_set(cache_key, card)
     return web.json_response(card)
+
+
+# ---------------------------------------------------------------------------
+# Video word lookup guards: registered users only, bounded input, cache, daily limit.
+# ---------------------------------------------------------------------------
+LOOKUP_TEXTS = {
+    "uk": {
+        "not_registered": "Спочатку запустіть бота командою /start.",
+        "limit": "На сьогодні ви переглянули {limit} слів — це денний ліміт. Нові слова будуть доступні завтра.",
+        "failed": "Не вдалося перекласти слово.",
+    },
+    "ru": {
+        "not_registered": "Сначала запустите бота командой /start.",
+        "limit": "На сегодня вы посмотрели {limit} слов — это дневной лимит. Новые слова будут доступны завтра.",
+        "failed": "Не удалось перевести слово.",
+    },
+}
+LOOKUP_WORD_MAX_CHARS = 60
+LOOKUP_CUE_MAX_CHARS = 300
+LOOKUP_VIDEO_LANGS = {"de", "en"}
+LOOKUP_TARGET_LANGS = {"uk", "ru", "en"}
+LOOKUP_CACHE_TTL_SECONDS = 30 * 24 * 60 * 60
+
+
+def sanitize_lookup_payload(payload) -> dict:
+    """Keep only expected fields with bounded length so lookups cannot be used as a free translator."""
+    if not isinstance(payload, dict):
+        return {}
+
+    def text(key: str, limit: int) -> str:
+        value = payload.get(key)
+        return value.strip()[:limit] if isinstance(value, str) else ""
+
+    video_lang = text("videoLang", 5)
+    target_lang = text("targetLang", 5)
+    clean = {
+        "surfaceForm": text("surfaceForm", LOOKUP_WORD_MAX_CHARS),
+        "normalizedForm": text("normalizedForm", LOOKUP_WORD_MAX_CHARS),
+        "cueText": text("cueText", LOOKUP_CUE_MAX_CHARS),
+        "previousCue": text("previousCue", LOOKUP_CUE_MAX_CHARS),
+        "nextCue": text("nextCue", LOOKUP_CUE_MAX_CHARS),
+        "videoLang": video_lang if video_lang in LOOKUP_VIDEO_LANGS else "de",
+        "targetLang": target_lang if target_lang in LOOKUP_TARGET_LANGS else "uk",
+    }
+    if "videoId" in payload:
+        clean["videoId"] = text("videoId", 32)
+    return clean
+
+
+def lookup_cache_key(payload: dict) -> str:
+    raw = "|".join(
+        payload.get(key, "")
+        for key in ("videoLang", "targetLang", "normalizedForm", "surfaceForm", "cueText")
+    )
+    return "subtitle_lookup:" + hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+async def get_registered_user(telegram_id: int):
+    """Approved bot user (with telegram_id/timezone/interface language) or None. Never creates users."""
+    if not mongo_service.is_ready():
+        return None
+    doc = await mongo_service.db().users.find_one(
+        {"telegram_id": telegram_id},
+        {"status": 1, "trainer_timezone": 1, "interface_language": 1},
+    )
+    if not doc or doc.get("status") != "approved":
+        if telegram_id in settings.admin_id_list:
+            return _LookupUser(telegram_id, None, "uk")
+        return None
+    return _LookupUser(telegram_id, doc.get("trainer_timezone"), doc.get("interface_language") or "uk")
+
+
+class _LookupUser:
+    def __init__(self, telegram_id: int, trainer_timezone, interface_language: str):
+        self.telegram_id = telegram_id
+        self.trainer_timezone = trainer_timezone
+        self.interface_language = interface_language
+
+
+async def _cache_get(key: str):
+    try:
+        from bot.services.redis_service import redis_service
+        raw = await redis_service.redis.get(key)
+        return json.loads(raw) if raw else None
+    except Exception:
+        return None
+
+
+async def _cache_set(key: str, card: dict) -> None:
+    try:
+        from bot.services.redis_service import redis_service
+        await redis_service.redis.setex(key, LOOKUP_CACHE_TTL_SECONDS, json.dumps(card, ensure_ascii=False))
+    except Exception as exc:
+        logger.warning("subtitle lookup cache write failed: %s", exc)
 
 
 async def subtitle_save_word(request: web.Request) -> web.Response:
@@ -344,6 +457,10 @@ async def subtitle_save_word(request: web.Request) -> web.Response:
         body = await request.json()
     except Exception:
         raise web.HTTPBadRequest(text="Invalid JSON body")
+    if not isinstance(body, dict):
+        raise web.HTTPBadRequest(text="Invalid JSON body")
+    # Bound stored text; explanations are the longest legitimate field.
+    body = {key: (value[:1000] if isinstance(value, str) else "") for key, value in body.items()}
 
     if not body.get("surfaceForm"):
         raise web.HTTPBadRequest(text="'surfaceForm' is required")

@@ -235,17 +235,43 @@ async def show_saved_words(message: Message, state: FSMContext):
         
         lang = user.interface_language.value
         
-        words, total = await WordService.get_user_words(session, user.id, 0, 20)
-        
-        if not words:
+        entries, total = await collect_saved_words(user, message.from_user.id)
+
+        if not entries:
             await message.answer(get_text(lang, "no_saved_words"))
             return
-        
+
         text = get_text(lang, "saved_words_list") + "\n\n"
-        for i, word in enumerate(words, 1):
-            text += f"{i}. {word.original_text} → {word.translated_text}\n"
-        
-        if total > 20:
-            text += f"\n{get_text(lang, 'saved_words_page', page=1, total=(total + 19) // 20)}"
-        
+        for i, (original, translation) in enumerate(entries, 1):
+            text += f"{i}. {original} → {translation}\n"
+
+        if total > len(entries):
+            text += "\n" + get_text(lang, "saved_words_shown", shown=len(entries), total=total)
+
         await message.answer(text)
+
+
+SAVED_WORDS_SHOWN = 30
+
+
+async def collect_saved_words(user, telegram_id: int, limit: int = SAVED_WORDS_SHOWN):
+    """Newest words saved in the video trainer, then words saved from the translator."""
+    from bot.services import mongo_service
+
+    entries: list[tuple[str, str]] = []
+    total = 0
+    if mongo_service.is_ready():
+        video_words = mongo_service.db().subtitle_words
+        total += await video_words.count_documents({"user_id": telegram_id})
+        cursor = video_words.find({"user_id": telegram_id}).sort("savedAt", -1).limit(limit)
+        async for doc in cursor:
+            original = doc.get("normalizedForm") or doc.get("surfaceForm") or ""
+            if original:
+                entries.append((original, doc.get("translation") or "…"))
+
+    translator_words, translator_total = await WordService.get_user_words(
+        None, user.id, 0, max(0, limit - len(entries))
+    )
+    total += translator_total
+    entries.extend((w.get("original_text", ""), w.get("translated_text", "")) for w in translator_words)
+    return entries[:limit], total

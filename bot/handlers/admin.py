@@ -405,6 +405,23 @@ async def show_ai_costs(message: Message, state: FSMContext):
     await message.answer(await usage_tracker.build_report(lang), parse_mode="HTML")
 
 
+@router.message(F.text.in_(get_button_texts("btn_sources")))
+async def show_sources(message: Message, state: FSMContext):
+    """Which links (Threads, Instagram…) brought new users."""
+    if not is_admin(message.from_user.id):
+        return
+    await state.clear()
+    async with async_session_maker() as session:
+        user = await UserService.get_or_create_user(session, message.from_user.id)
+        lang = user.interface_language.value
+    from bot.services import acquisition
+    await message.answer(
+        await acquisition.build_sources_report(lang),
+        parse_mode="HTML",
+        disable_web_page_preview=True,
+    )
+
+
 @router.message(F.text.in_([
     "📊 Статистика пользователей", "📊 Статистика користувачів"
 ]))

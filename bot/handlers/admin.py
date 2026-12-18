@@ -527,7 +527,9 @@ async def confirm_broadcast(callback: CallbackQuery, state: FSMContext):
         
         for recipient in recipients:
             try:
-                await callback.bot.send_message(recipient.telegram_id, message_text)
+                await callback.bot.send_message(
+                    recipient.telegram_id, message_text, reply_markup=get_main_menu_keyboard(recipient)
+                )
                 sent += 1
             except Exception:
                 failed += 1

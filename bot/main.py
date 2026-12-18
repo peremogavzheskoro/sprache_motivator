@@ -120,6 +120,10 @@ async def main():
     # Prepare the fixed 20-video trainer catalog before users need it.
     from bot.services.subtitle_service import schedule_prepared_library_bootstrap
     schedule_prepared_library_bootstrap()
+
+    # Existing users get a changed main menu without pressing /start.
+    from bot.services.menu_refresh import schedule_menu_refresh
+    schedule_menu_refresh(bot)
     
     try:
         logger.info("Bot started!")

@@ -30,7 +30,7 @@ jobs:
     - name: Flashcard regression tests
       run: |
         sudo apt-get update && sudo apt-get install -y ffmpeg
-        python -m pytest test_flashcards_service.py test_flashcards_daily_service.py test_flashcards_voice.py test_stylistics.py -q
+        python -m pytest test_flashcards_service.py test_flashcards_daily_service.py test_flashcards_voice.py test_stylistics.py test_menu_refresh.py -q
 
     - uses: actions/setup-node@v4
       with:

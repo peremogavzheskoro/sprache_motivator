@@ -69,7 +69,7 @@ function icon(name) {
 // The endless scene loop makes the phone redraw the whole picture, so it rests while a card or a word is moving.
 function startIdle(item) {
     if (calm) return;
-    idle = gsap.context(() => scenes()[item.scene].idle());
+    idle = gsap.context(() => scenes()[item.scene].idle(), '#scene');
 }
 
 function pauseIdle(paused) {
@@ -362,8 +362,12 @@ function sparks(target) {
     }
 }
 
-function playScene(timeline, onComplete) {
-    timeline.eventCallback('onComplete', onComplete);
+// Scenes have ids of their own (#back, #card...), so their selectors must never reach the rest of the page.
+function playScene(animate, onComplete) {
+    let timeline;
+    gsap.context(() => { timeline = animate(); }, '#scene');
+    // GSAP runs callbacks inside the same scope; the card itself is animated after leaving it.
+    timeline.eventCallback('onComplete', () => queueMicrotask(onComplete));
     if (calm) timeline.progress(1);
 }
 
@@ -387,7 +391,7 @@ function check() {
     pauseIdle(false);
     if (!correct) {
         if (!calm) gsap.fromTo(slots.filter((_, i) => !ok[i]), { x: -7 }, { x: 7, duration: .06, repeat: 7, yoyo: true, onComplete: () => gsap.set(slots, { x: 0 }) });
-        playScene(scene.fail(), () => setTimeout(() => {
+        playScene(scene.fail, () => setTimeout(() => {
             busy = false;
             slots.forEach((slot, i) => { slot.classList.remove('good'); if (!ok[i]) takeBack(i); });
         }, calm ? 700 : 0));
@@ -399,7 +403,7 @@ function check() {
         slots.forEach(sparks);
         gsap.fromTo(slots, { scale: 1.3 }, { scale: 1, duration: .6, ease: 'elastic.out(1,.4)' });
     }
-    playScene(scene.win(), () => {
+    playScene(scene.win, () => {
         pauseIdle(true);
         // The card grows once, while it is edge-on: resizing it in every frame would redraw the picture each time.
         const half = calm ? 0 : .28;

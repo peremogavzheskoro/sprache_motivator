@@ -219,3 +219,11 @@ def test_renamed_button_keeps_working_on_old_keyboards():
     expected = {"🪤 Слова-пастки", "🪤 Слова-ловушки", "✍️ Стилістика", "✍️ Стилистика"}
     assert set(get_stylistics_button_texts()) == expected
     assert expected <= set(get_main_menu_button_texts())
+
+
+def test_scene_ids_do_not_repeat_ids_of_the_page():
+    """A scene that animates "#back" would move the back of the card together with its own clouds."""
+    page = set(re.findall(r'id="([\w-]+)"', Path("bot/webapp/templates/stylistics.html").read_text(encoding="utf-8")))
+    for level in LEVELS:
+        script = (STATIC / f"js/stylistics_scenes_{level.lower()}.js").read_text(encoding="utf-8")
+        assert not page & set(re.findall(r'id="([\w-]+)"', script)), level

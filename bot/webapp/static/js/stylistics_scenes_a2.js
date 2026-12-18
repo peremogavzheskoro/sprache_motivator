@@ -2,7 +2,7 @@
 // Each scene: art (SVG markup), idle() loop, win() and fail() GSAP timelines.
 // fail() must return the scene to its idle look because the user tries again.
 (() => {
-const $$ = selector => [...document.querySelectorAll(selector)];
+const $$ = selector => [...document.querySelectorAll(`#scene ${selector}`)];
 const rnd = gsap.utils.random;
 const many = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
 const svg = body => `<svg viewBox="0 0 360 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${body}</svg>`;
@@ -467,7 +467,7 @@ const airport = {
     gsap.fromTo('.farc', { x: 20 }, { x: -50, duration: 5, repeat: -1, yoyo: true, ease: 'sine.inOut' });
   },
   win() {
-    const trail = document.querySelector('#trail');
+    const trail = document.querySelector('#scene #trail');
     const length = trail.getTotalLength();
     const at = { p: 0 };
     // The plane is drawn around (170, 126); follow() keeps its nose on the heart line.

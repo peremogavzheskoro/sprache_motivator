@@ -2,7 +2,7 @@
 // Keep scenes light for phones: no SVG filters, only a few endless tweens per scene.
 window.STYLISTICS_SCENES = {};
 window.SceneKit = (() => {
-const $$ = selector => [...document.querySelectorAll(selector)];
+const $$ = selector => [...document.querySelectorAll(`#scene ${selector}`)];
 const rnd = gsap.utils.random;
 const many = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
 const svg = body => `<svg viewBox="0 0 360 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${body}</svg>`;

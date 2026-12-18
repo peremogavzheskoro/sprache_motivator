@@ -1,4 +1,4 @@
-// Animated SVG scenes for the Stylistics Mini App.
+// A2 scenes for the Stylistics Mini App.
 // Each scene: art (SVG markup), idle() loop, win() and fail() GSAP timelines.
 // fail() must return the scene to its idle look because the user tries again.
 (() => {
@@ -15,7 +15,7 @@ const cafe = {
     <linearGradient id="c3" x2="1"><stop stop-color="#ffb14a"/><stop offset=".55" stop-color="#f97316"/><stop offset="1" stop-color="#b93a0c"/></linearGradient>
     <linearGradient id="c4" x2="0" y2="1"><stop stop-color="#a8623a"/><stop offset="1" stop-color="#5a2c1b"/></linearGradient>
     <radialGradient id="c5"><stop stop-color="#ffb347" stop-opacity=".75"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
-    <filter id="cb" x="-50%" width="200%"><feGaussianBlur stdDeviation="4"/></filter><clipPath id="cw"><rect x="38" y="16" width="284" height="138" rx="10"/></clipPath></defs>
+    <clipPath id="cw"><rect x="38" y="16" width="284" height="138" rx="10"/></clipPath></defs>
     <rect width="360" height="260" fill="url(#c1)"/>
     <g clip-path="url(#cw)"><rect x="38" y="16" width="284" height="138" fill="url(#c2)"/><circle cx="272" cy="48" r="17" fill="#fff3c9"/>
       <path d="M38 124l40-34 34 28 46-44 52 46 36-30 76 48v20H38z" fill="#2b3a75"/><path d="M38 138q70-22 140-6t144-8v32H38z" fill="#dfe8ff"/>
@@ -24,7 +24,7 @@ const cafe = {
     <rect x="38" y="16" width="284" height="138" rx="10" fill="none" stroke="#8a4b2d" stroke-width="9"/><path d="M180 16v138" stroke="#8a4b2d" stroke-width="6"/>
     <circle class="warm" cx="180" cy="168" r="120" fill="url(#c5)"/>
     <path d="M0 196h360v64H0z" fill="url(#c4)"/><path d="M0 196h360v5H0z" fill="#d08a57"/>
-    <g filter="url(#cb)">${many(5, i => `<path class="steam" d="M${146 + i * 17} 124q-14-18 0-34t0-34" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity="0"/>`)}</g>
+    <g opacity=".6">${many(5, i => `<path class="steam" d="M${146 + i * 17} 124q-14-18 0-34t0-34" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity="0"/>`)}</g>
     <ellipse cx="180" cy="221" rx="88" ry="14" fill="#2b1109" opacity=".5"/><ellipse cx="180" cy="214" rx="80" ry="13" fill="#fff0dc"/><ellipse cx="180" cy="211" rx="62" ry="8" fill="#e3c7a6"/>
     <g id="mug"><path d="M228 142c44-8 46 46-8 46" fill="none" stroke="#cf4c12" stroke-width="13" stroke-linecap="round"/>
       <path d="M126 126h108c0 50-10 86-32 86h-44c-22 0-32-36-32-86z" fill="url(#c3)"/><path d="M139 140c1 28 6 48 14 58" stroke="#ffe0ae" stroke-width="6" stroke-linecap="round" fill="none" opacity=".75"/>
@@ -111,7 +111,7 @@ const rain = {
     $$('.cloud').forEach(e => gsap.to(e, { x: rnd(-16, 16), duration: rnd(2.5, 4), yoyo: true, repeat: -1, ease: 'sine.inOut' }));
     gsap.fromTo('.rip', { scale: .2, opacity: 1, transformOrigin: '50% 50%' }, { scale: 1.6, opacity: 0, duration: 1.1, stagger: { each: .35, repeat: -1 } });
     gsap.to('#tail', { rotation: 14, svgOrigin: '208 224', duration: .8, yoyo: true, repeat: -1, ease: 'sine.inOut' });
-    gsap.to('.eye', { scaleY: .1, transformOrigin: '50% 50%', duration: .09, repeat: -1, yoyo: true, repeatDelay: 1.6 });
+    gsap.to('.eye', { keyframes: { scaleY: [1, .1, 1] }, transformOrigin: '50% 50%', duration: .18, repeat: -1, repeatDelay: 1.6 });
     gsap.to('#cat', { x: 1.2, duration: .07, yoyo: true, repeat: -1 });
   },
   win: () => gsap.timeline()
@@ -126,8 +126,8 @@ const rain = {
 // Phone running out of battery
 const phone = {
   art: svg(`<defs><linearGradient id="p1" x2="1" y2="1"><stop stop-color="#1b1140"/><stop offset="1" stop-color="#0d5c63"/></linearGradient>
-    <linearGradient id="p2" x2="1" y2="1"><stop stop-color="#5b6cff"/><stop offset="1" stop-color="#2a2f86"/></linearGradient><filter id="pb" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter></defs>
-    <rect width="360" height="260" fill="url(#p1)"/><g filter="url(#pb)">${[[50, 60, 26, '#ff7ab8'], [310, 50, 32, '#ffb35c'], [60, 190, 30, '#38bdf8'], [306, 180, 24, '#a78bfa']].map(([x, y, r, c]) => `<circle class="bokeh" cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity=".5"/>`).join('')}</g>
+    <linearGradient id="p2" x2="1" y2="1"><stop stop-color="#5b6cff"/><stop offset="1" stop-color="#2a2f86"/></linearGradient>${['#ff7ab8', '#ffb35c', '#38bdf8', '#a78bfa'].map((c, i) => `<radialGradient id="pb${i}"><stop offset=".45" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('')}</defs>
+    <rect width="360" height="260" fill="url(#p1)"/><g>${[[50, 60, 36], [310, 50, 43], [60, 190, 41], [306, 180, 34]].map(([x, y, r], i) => `<circle class="bokeh" cx="${x}" cy="${y}" r="${r}" fill="url(#pb${i})" opacity=".5"/>`).join('')}</g>
     <circle id="aura" cx="180" cy="102" r="92" fill="#10b981" opacity="0"/>
     <g id="plug"><path d="M180 214c0 30-40 20-40 60" stroke="#f4f6ff" stroke-width="7" fill="none"/><rect x="164" y="190" width="32" height="30" rx="8" fill="#f4f6ff"/><rect x="171" y="178" width="18" height="14" rx="3" fill="#9aa4c7"/></g>
     <g id="cell"><path d="M130 108q-24 6-28 30M230 108q24 6 28 30" stroke="#8b93c9" stroke-width="8" fill="none" stroke-linecap="round"/><rect x="128" y="22" width="104" height="156" rx="20" fill="#0c0f22" stroke="#8b93c9" stroke-width="4"/><rect id="display" x="136" y="30" width="88" height="140" rx="13" fill="url(#p2)"/><rect x="166" y="34" width="28" height="7" rx="3.5" fill="#0c0f22"/>
@@ -376,7 +376,7 @@ const kitchen = {
     gsap.to('#pan, #pancake', { x: 5, duration: .35, repeat: -1, yoyo: true, ease: 'sine.inOut' });
     gsap.to('#toque', { skewX: 5, transformOrigin: '50% 100%', duration: .7, repeat: -1, yoyo: true, ease: 'sine.inOut' });
     gsap.to('.pot', { rotation: 5, transformOrigin: '50% 0%', duration: 1.1, stagger: { each: .2, repeat: -1, yoyo: true }, ease: 'sine.inOut' });
-    gsap.to('.ceye', { scaleY: .1, transformOrigin: '50% 50%', duration: .08, repeat: -1, yoyo: true, repeatDelay: 2 });
+    gsap.to('.ceye', { keyframes: { scaleY: [1, .1, 1] }, transformOrigin: '50% 50%', duration: .18, repeat: -1, repeatDelay: 2 });
   },
   win: () => gsap.timeline().to('#pan, #pancake', { y: 12, duration: .18 })
     .to('#pan', { y: -14, rotation: -10, svgOrigin: '180 168', duration: .12 }).to('#pancake', { y: -120, duration: .5, ease: 'power2.out' }, '<').to('#pancake', { rotation: 900, scaleY: 1.5, transformOrigin: '50% 50%', duration: 1, ease: 'none' }, '<').to('#chead', { rotation: -14, svgOrigin: '244 140', duration: .3 }, '<')
@@ -503,7 +503,7 @@ const shop = {
     gsap.to('#bein', { rotation: 10, svgOrigin: '190 176', duration: .9, repeat: -1, yoyo: true, ease: 'sine.inOut' });
     gsap.to('#glanz', { opacity: .2, x: 6, duration: 1, repeat: -1, yoyo: true });
     gsap.to('#preis', { rotation: 12, svgOrigin: '148 160', duration: .7, repeat: -1, yoyo: true, ease: 'sine.inOut' });
-    gsap.to('.heye', { scaleY: .1, transformOrigin: '50% 50%', duration: .08, repeat: -1, yoyo: true, repeatDelay: 1.7 });
+    gsap.to('.heye', { keyframes: { scaleY: [1, .1, 1] }, transformOrigin: '50% 50%', duration: .18, repeat: -1, repeatDelay: 1.7 });
   },
   win: () => gsap.timeline().fromTo('#hut', { opacity: 1, y: -110, rotation: 300, transformOrigin: '50% 50%' }, { y: 0, rotation: 0, duration: .7, ease: 'bounce.out' }).to('#preis', { y: 120, opacity: 0, duration: .5, ease: 'power2.in' }, .2)
     .to('#flamingo', { scaleX: -1, svgOrigin: '180 220', duration: .2, repeat: 3, yoyo: true, ease: 'sine.inOut' }, .75).to('#flamingo', { y: -16, duration: .2, repeat: 3, yoyo: true, ease: 'power1.out' }, '<').to('#fluegel', { rotation: -50, svgOrigin: '194 154', duration: .14, repeat: 5, yoyo: true }, '<')
@@ -693,7 +693,7 @@ const money = {
   idle() {
     gsap.to('#sau', { scaleY: .97, scaleX: 1.02, svgOrigin: '180 214', duration: .9, repeat: -1, yoyo: true, ease: 'sine.inOut' });
     gsap.to('#ringel', { rotation: 20, svgOrigin: '106 148', duration: .3, repeat: -1, yoyo: true, repeatDelay: .6 });
-    gsap.to('.seye', { scaleY: .1, transformOrigin: '50% 50%', duration: .08, repeat: -1, yoyo: true, repeatDelay: 1.8 });
+    gsap.to('.seye', { keyframes: { scaleY: [1, .1, 1] }, transformOrigin: '50% 50%', duration: .18, repeat: -1, repeatDelay: 1.8 });
     gsap.to('#nschein', { scale: 1.15, transformOrigin: '50% 50%', duration: 1.4, repeat: -1, yoyo: true, ease: 'sine.inOut' });
     gsap.to('.mfl', { scaleX: .4, transformOrigin: '50% 50%', duration: .07, repeat: -1, yoyo: true });
   },
@@ -707,7 +707,7 @@ const money = {
   fail: () => gsap.timeline().to('#sau', { rotation: 7, svgOrigin: '180 214', duration: .08, repeat: 7, yoyo: true }).to('#sau', { rotation: 0, svgOrigin: '180 214', duration: .08 }).fromTo('#motte', { opacity: 1, x: 0, y: 10 }, { keyframes: { x: [0, -30, 16, 70], y: [10, -20, -48, -90] }, duration: 1, ease: 'none' }, '<-.2').set('#motte', { opacity: 0 })
 };
 
-window.STYLISTICS_SCENES = {
+window.STYLISTICS_SCENES.A2 = {
     cafe, train, rain, phone, vase, alarm, rocket, lamp, snowman, goal, fishing, beach,
     kitchen, doctor, office, airport, shop, school, car, house, garden, party, post, money
 };

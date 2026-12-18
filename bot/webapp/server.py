@@ -9,6 +9,7 @@ import hmac
 import json
 import logging
 import base64
+from functools import lru_cache
 from urllib.parse import parse_qsl
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
@@ -46,11 +47,25 @@ def build_no_cache_headers() -> dict[str, str]:
     }
 
 
+@lru_cache(maxsize=256)
+def _content_hash(path: Path, _mtime_ns: int) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:12]
+
+
 def get_asset_version(path: Path) -> str:
+    """Version by content: a deploy keeps the phone's cache for files that did not change."""
     try:
-        return str(int(path.stat().st_mtime))
+        return _content_hash(path, path.stat().st_mtime_ns)
     except FileNotFoundError:
         return str(int(datetime.now(timezone.utc).timestamp()))
+
+
+async def cache_static_files(request: web.Request, response: web.StreamResponse) -> None:
+    """A file requested with its version never changes, so the phone may keep it for a year."""
+    if request.path.startswith("/static/"):
+        response.headers["Vary"] = "Accept-Encoding"
+        if request.query.get("v") and response.status in (200, 304):
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
 
 
 def render_template_response(template_path: Path, replacements: dict[str, str] | None = None) -> web.Response:
@@ -262,7 +277,10 @@ async def serve_stylistics_app(request: web.Request) -> web.Response:
         replacements={
             "__FLASHCARDS_CSS_VERSION__": get_asset_version(STATIC_DIR / "css" / "flashcards.css"),
             "__STYLISTICS_CSS_VERSION__": get_asset_version(STATIC_DIR / "css" / "stylistics.css"),
-            "__STYLISTICS_SCENES_VERSION__": get_asset_version(STATIC_DIR / "js" / "stylistics_scenes.js"),
+            "__STYLISTICS_KIT_VERSION__": get_asset_version(STATIC_DIR / "js" / "stylistics_scene_kit.js"),
+            "__STYLISTICS_A2_VERSION__": get_asset_version(STATIC_DIR / "js" / "stylistics_scenes_a2.js"),
+            "__STYLISTICS_B1_VERSION__": get_asset_version(STATIC_DIR / "js" / "stylistics_scenes_b1.js"),
+            "__STYLISTICS_B2_VERSION__": get_asset_version(STATIC_DIR / "js" / "stylistics_scenes_b2.js"),
             "__STYLISTICS_JS_VERSION__": get_asset_version(STATIC_DIR / "js" / "stylistics.js"),
         },
     )
@@ -1172,6 +1190,7 @@ async def delete_card_image(request: web.Request) -> web.Response:
 def create_webapp_routes() -> web.Application:
     """Create and return the web application with all routes."""
     app = web.Application(client_max_size=4 * 1024 * 1024)  # 4MB max body
+    app.on_response_prepare.append(cache_static_files)
     
     # Static files
     app.router.add_static('/static', STATIC_DIR, name='static')

@@ -1,7 +1,7 @@
 [cafe-1] Ich habe mir am heißen Kaffee die Zunge ___.
 > Я обпік язик гарячою кавою. | Я обжёг язык горячим кофе.
 verbrannt | обпік | обжёг | sich etwas verbrennen: обпекти собі щось. | sich etwas verbrennen: обжечь себе что-то.
-verbannt | вигнав, заборонив | изгнал, запретил | verbannen: без літери r. | verbannen: без буквы r.
+verbannt | вигнав, заборонив | изгнал, запретил | Від Bann: заборона, вигнання. А verbrannt від brennen: горіти. | От Bann: запрет, изгнание. А verbrannt от brennen: гореть.
 verbraucht | витратив | израсходовал | Про енергію, воду, гроші. | Об энергии, воде, деньгах.
 gebrannt | горів | горел | brennen: без додатка, щось горить саме. | brennen: без дополнения, что-то горит само.
 
@@ -22,7 +22,7 @@ berichten | повідомляти | сообщать | berichten über oder von
 [cafe-4] Dieses Café ist bei Studenten sehr ___.
 > Це кафе дуже популярне серед студентів. | Это кафе очень популярно среди студентов.
 beliebt | популярний | популярный | beliebt bei + Dativ. | beliebt bei + Dativ.
-beleibt | огрядний | тучный | Переставлені літери, і кафе вже погладшало. | Переставлены буквы, и кафе уже растолстело.
+beleibt | огрядний | тучный | Від Leib: тіло. А beliebt споріднене з lieb: любий. | От Leib: тело. А beliebt родственно lieb: милый, любимый.
 verliebt | закоханий | влюблённый | verliebt in + Akkusativ. | verliebt in + Akkusativ.
 belebend | бадьорливий | бодрящий | Про каву або душ: belebend wirken auf. | О кофе или душе: belebend wirken auf.
 
@@ -204,7 +204,7 @@ wurde | став | стал | Для пасиву, а будильник дзв�
 [alarm-5] Er schlief so ___, dass er den Wecker nicht hörte.
 > Він спав так міцно, що не почув будильника. | Он спал так крепко, что не услышал будильник.
 fest | міцно | крепко | fest schlafen, також tief schlafen. | fest schlafen, также tief schlafen.
-fast | майже | почти | Одна літера, і замість «міцно» виходить «майже». | Одна буква, и вместо «крепко» выходит «почти».
+fast | майже | почти | fast fertig: майже готово. А fest schlafen: міцно спати. | fast fertig: почти готово. А fest schlafen: крепко спать.
 stark | сильно | сильно | Про дощ або біль, а не про сон. | О дожде или боли, а не о сне.
 streng | суворо | строго | ~
 
@@ -219,7 +219,7 @@ verlor | втратив | потерял | verlieren: потрібен дода�
 > Місія зазнала невдачі через технічну несправність. | Миссия провалилась из-за технической неисправности.
 gescheitert | зазнала невдачі | потерпела неудачу | scheitern an + Dativ. | scheitern an + Dativ.
 gescheit | кмітлива | толковая | Про людину: ein gescheites Kind. | О человеке: ein gescheites Kind.
-geschieden | розлучена | разведённая | Від scheiden. | От scheiden.
+geschieden | розлучена | разведённая | sich scheiden lassen: розлучитися. | sich scheiden lassen: развестись.
 geschehen | сталася | случилась | Без an: ein Unglück ist geschehen. | Без an: ein Unglück ist geschehen.
 
 [rocket-3] Die Forscher haben einen wichtigen Durchbruch ___.
@@ -227,7 +227,7 @@ geschehen | сталася | случилась | Без an: ein Unglück ist ge
 erzielt | досягли | достигли | einen Durchbruch erzielen. | einen Durchbruch erzielen.
 erzählt | розповіли | рассказали | Про історію: eine Geschichte erzählen. | Об истории: eine Geschichte erzählen.
 gezielt | цілили, цілеспрямовано | целились, целенаправленно | zielen auf + Akkusativ. | zielen auf + Akkusativ.
-erzogen | виховали | воспитали | Про дітей. | О детях.
+erzogen | виховали | воспитали | erziehen: виховувати дітей. | erziehen: воспитывать детей.
 
 [rocket-4] Der Bau der Rakete hat Milliarden ___.
 > Будівництво ракети поглинуло мільярди. | Строительство ракеты поглотило миллиарды.
@@ -288,7 +288,7 @@ gezwungen | змушені | вынуждены | Від zwingen: примушу
 [snowman-2] Pass auf, dass du auf dem glatten Weg nicht ___!
 > Дивись не послизнися на слизькій доріжці! | Смотри не поскользнись на скользкой дорожке!
 ausrutschst | послизнешся | поскользнёшься | Від ausrutschen. | От ausrutschen.
-ausreist | виїдеш із країни | выедешь из страны | Про кордон. | О границе.
+ausreist | виїдеш із країни | выедешь из страны | ausreisen: виїжджати з країни. | ausreisen: выезжать из страны.
 ausrichtest | передаси, влаштуєш | передашь, устроишь | jemandem etwas ausrichten. | jemandem etwas ausrichten.
 auslachst | висмієш | высмеешь | Потрібен додаток: jemanden auslachen. | Нужно дополнение: jemanden auslachen.
 
@@ -345,7 +345,7 @@ eingenommen | прийняв, зайняв | принял, занял | Medikame
 > Суддя показав захиснику червону картку. | Судья показал защитнику красную карточку.
 gezeigt | показав | показал | Від zeigen. | От zeigen.
 gezeugt | зачав | зачал | Від zeugen: eu замість ei, і зміст геть інший. | От zeugen: eu вместо ei, и смысл совсем другой.
-bezeugt | засвідчив | засвидетельствовал | Про свідка в суді. | О свидетеле в суде.
+bezeugt | засвідчив | засвидетельствовал | bezeugen: свідчити, наприклад у суді. | bezeugen: свидетельствовать, например в суде.
 gezögert | вагався | колебался | Без прямого додатка. | Без прямого дополнения.
 
 [fishing-1] Mit so einem riesigen Fang hatte niemand ___.
@@ -353,7 +353,7 @@ gezögert | вагався | колебался | Без прямого дода
 gerechnet | розраховував | рассчитывал | rechnen mit: очікувати чогось. | rechnen mit: ожидать чего-то.
 berechnet | обчислив | вычислил | Без mit: den Preis berechnen. | Без mit: den Preis berechnen.
 erwartet | очікував | ожидал | Без mit: etwas erwarten. | Без mit: etwas erwarten.
-geregnet | дощило | шёл дождь | Переставлені літери: es hat geregnet. | Переставлены буквы: es hat geregnet.
+geregnet | дощило | шёл дождь | Від Regen: дощ. А gerechnet від rechnen: рахувати. | От Regen: дождь. А gerechnet от rechnen: считать.
 
 [fishing-2] Beim Angeln muss man viel Geduld ___.
 > Для риболовлі треба набратися багато терпіння. | Для рыбалки нужно набраться много терпения.
@@ -430,7 +430,7 @@ unersetzlich | незамінний | незаменимый | Такий суп
 verderben | псують | портят | Прислів'я: багато помічників заважають. | Пословица: много помощников мешают.
 verdienen | заробляють, заслуговують | зарабатывают, заслуживают | ~
 vererben | передають у спадок | передают по наследству | ~
-verbergen | приховують | скрывают | Переставлені літери: verderben і verbergen. | Переставлены буквы: verderben и verbergen.
+verbergen | приховують | скрывают | etwas verbergen: ховати щось. А verderben: псувати. | etwas verbergen: прятать что-то. А verderben: портить.
 
 [kitchen-3] Sie hat das Essen nach einem alten Familienrezept ___.
 > Вона приготувала страву за старим сімейним рецептом. | Она приготовила блюдо по старому семейному рецепту.
@@ -539,10 +539,10 @@ erfolgreich | успішний | успешный | Про людину або �
 
 [airport-3] Alle Passagiere werden ___, sich zum Ausgang B7 zu begeben.
 > Усіх пасажирів просять пройти до виходу B7. | Всех пассажиров просят пройти к выходу B7.
-gebeten | просять | просят | Від bitten. | От bitten.
-geboten | пропонують, велять | предлагают, велят | Від bieten. | От bieten.
-gebetet | моляться | молятся | Від beten. | От beten.
-gebettelt | жебракують | попрошайничают | Від betteln. | От betteln.
+gebeten | просять | просят | bitten: просити. | bitten: просить.
+geboten | пропонують, велять | предлагают, велят | bieten: пропонувати. | bieten: предлагать.
+gebetet | моляться | молятся | beten: молитися. | beten: молиться.
+gebettelt | жебракують | попрошайничают | betteln: жебракувати. | betteln: попрошайничать.
 
 [airport-4] Wegen des Nebels wurde unsere Maschine nach Köln ___.
 > Через туман наш літак перенаправили до Кельна. | Из-за тумана наш самолёт перенаправили в Кёльн.
@@ -568,9 +568,9 @@ deutlich | чітко | чётко | etwas deutlich machen: пояснити. | 
 [shop-2] Das Kleid steht dir ___ gut!
 > Сукня тобі надзвичайно пасує! | Платье тебе чрезвычайно идёт!
 ausgesprochen | надзвичайно | чрезвычайно | Тут підсилює: ausgesprochen gut. | Здесь усиливает: ausgesprochen gut.
-versprochen | обіцяний | обещанный | Від versprechen. | От versprechen.
-besprochen | обговорений | обсуждённый | Від besprechen. | От besprechen.
-angesprochen | згаданий, той, до кого заговорили | затронутый, тот, с кем заговорили | Від ansprechen. | От ansprechen.
+versprochen | обіцяний | обещанный | versprechen: обіцяти. | versprechen: обещать.
+besprochen | обговорений | обсуждённый | besprechen: обговорювати. | besprechen: обсуждать.
+angesprochen | згаданий, той, до кого заговорили | затронутый, тот, с кем заговорили | jemanden ansprechen: заговорити з кимось. | jemanden ansprechen: заговорить с кем-то.
 
 [shop-3] Pass auf, dass dich der Händler nicht übers ___ haut!
 > Дивись, щоб продавець тебе не обдурив! | Смотри, чтобы продавец тебя не обманул!
@@ -695,13 +695,13 @@ ein | в, один | в, один | ~
 > За десять років орендна плата зросла майже вдвічі. | За десять лет арендная плата выросла почти вдвое.
 verdoppelt | подвоїлися | удвоились | doppelt: подвійний. | doppelt: двойной.
 verzweifelt | зневірені, у відчаї | отчаявшиеся, в отчаянии | В них zwei, але йдеться про відчай орендарів. | Внутри zwei, но речь об отчаянии жильцов.
-verdünnt | розбавлені | разбавлены | Про рідину. | О жидкости.
+verdünnt | розбавлені | разбавлены | Від dünn: рідкий, тонкий. verdünnen: розбавляти. | От dünn: жидкий, тонкий. verdünnen: разбавлять.
 vereinfacht | спрощені | упрощены | Про правила або процес. | О правилах или процессе.
 
 [garden-1] Der Nachbar hat mir seinen Rasenmäher zur ___ gestellt.
 > Сусід надав мені свою газонокосарку. | Сосед предоставил мне свою газонокосилку.
 Verfügung | розпорядження | распоряжение | zur Verfügung stellen: надати. | zur Verfügung stellen: предоставить.
-Verführung | спокуса | соблазн | Від verführen. | От verführen.
+Verführung | спокуса | соблазн | verführen: спокушати. А Verfügung від verfügen: розпоряджатися. | verführen: соблазнять. А Verfügung от verfügen: распоряжаться.
 Verfolgung | переслідування | преследование | die Verfolgung aufnehmen. | die Verfolgung aufnehmen.
 Verhandlung | переговори, слухання | переговоры, слушание | ~
 
@@ -792,7 +792,7 @@ gegen | проти | против | sich wehren gegen. | sich wehren gegen.
 [post-4] Die bestellte Ware ist immer noch nicht ___.
 > Замовлений товар досі не надійшов. | Заказанный товар до сих пор не поступил.
 eingetroffen | прибув | прибыл | eintreffen = ankommen. | eintreffen = ankommen.
-zugetroffen | відповідав дійсності | соответствовал действительности | Про твердження. | Об утверждении.
+zugetroffen | відповідав дійсності | соответствовал действительности | Das trifft zu: це правда. | Das trifft zu: это верно.
 übertroffen | перевершений | превзойдён | Erwartungen übertreffen. | Erwartungen übertreffen.
 aufgetreten | виступив, виник | выступил, возник | Про артиста або проблему. | Об артисте или проблеме.
 

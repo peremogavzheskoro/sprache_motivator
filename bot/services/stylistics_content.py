@@ -10,7 +10,7 @@ The sentences live in bot/data/stylistics/<level>.txt, one block per sentence:
 The level plus [scene-number] is the sentence ID that user progress refers to:
 never renumber or reuse it, give a new sentence the next free number.
 Every wrong word must be impossible in the sentence, not just less elegant.
-Scenes live in bot/webapp/static/js/stylistics_scenes.js.
+Every level has its own picture for a scene: bot/webapp/static/js/stylistics_scenes_<level>.js.
 """
 import re
 from pathlib import Path

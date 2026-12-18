@@ -6,12 +6,12 @@ from bot.config import settings
 from bot.locales.texts import get_text
 from bot.models.database import UserStatus, async_session_maker
 from bot.services.database_service import UserService
-from bot.utils.keyboards import get_button_texts, get_stylistics_keyboard
+from bot.utils.keyboards import get_stylistics_button_texts, get_stylistics_keyboard
 
 router = Router()
 
 
-@router.message(F.text.in_(get_button_texts("btn_stylistics")))
+@router.message(F.text.in_(get_stylistics_button_texts()))
 async def stylistics_menu(message: Message, state: FSMContext):
     """Show the Stylistics intro with a button that opens the Mini App."""
     await state.clear()

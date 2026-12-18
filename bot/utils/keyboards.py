@@ -61,6 +61,11 @@ def get_translator_button_texts() -> tuple[str, ...]:
     )
 
 
+def get_stylistics_button_texts() -> tuple[str, ...]:
+    """Include the first name of the mode from keyboards already sent."""
+    return (*get_button_texts("btn_stylistics"), "✍️ Стилістика", "✍️ Стилистика")
+
+
 def get_main_menu_button_texts() -> tuple[str, ...]:
     """Return all main-menu navigation labels in every supported language."""
     return tuple(
@@ -72,6 +77,7 @@ def get_main_menu_button_texts() -> tuple[str, ...]:
                     "btn_main_menu",
                 ),
                 *get_translator_button_texts(),
+                *get_stylistics_button_texts(),
             )
         )
     )

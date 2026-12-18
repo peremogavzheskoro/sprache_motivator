@@ -12,6 +12,7 @@ USER_MENU_BUTTON_KEYS = (
     "btn_express_trainer",
     "btn_daily_trainer",
     "btn_subtitle_trainer",
+    "btn_stylistics",
     "btn_my_progress",
     "btn_saved_words",
     "btn_friends",
@@ -125,7 +126,7 @@ def get_onboarding_done_keyboard(lang: str) -> InlineKeyboardMarkup:
     return builder.as_markup()
 
 
-HELP_SECTIONS = ("flashcards", "express", "daily", "video", "progress", "faq")
+HELP_SECTIONS = ("flashcards", "express", "daily", "stylistics", "video", "progress", "faq")
 
 
 def get_help_keyboard(lang: str) -> InlineKeyboardMarkup:
@@ -484,6 +485,17 @@ def get_subtitle_trainer_keyboard(lang: str, webapp_url: Optional[str] = None) -
         )
 
     builder.adjust(1)
+    return builder.as_markup()
+
+
+def get_stylistics_keyboard(lang: str, webapp_url: Optional[str] = None) -> InlineKeyboardMarkup:
+    """Stylistics keyboard with WebApp button"""
+    builder = InlineKeyboardBuilder()
+    if webapp_url:
+        builder.button(
+            text=get_text(lang, "btn_open_stylistics"),
+            web_app=WebAppInfo(url=f"{webapp_url}/stylistics?v={int(time())}")
+        )
     return builder.as_markup()
 
 

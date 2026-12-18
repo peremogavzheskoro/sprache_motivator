@@ -255,6 +255,19 @@ async def serve_subtitle_trainer_app(request: web.Request) -> web.Response:
     )
 
 
+async def serve_stylistics_app(request: web.Request) -> web.Response:
+    """Serve the Stylistics Mini App HTML."""
+    return render_template_response(
+        TEMPLATES_DIR / "stylistics.html",
+        replacements={
+            "__FLASHCARDS_CSS_VERSION__": get_asset_version(STATIC_DIR / "css" / "flashcards.css"),
+            "__STYLISTICS_CSS_VERSION__": get_asset_version(STATIC_DIR / "css" / "stylistics.css"),
+            "__STYLISTICS_SCENES_VERSION__": get_asset_version(STATIC_DIR / "js" / "stylistics_scenes.js"),
+            "__STYLISTICS_JS_VERSION__": get_asset_version(STATIC_DIR / "js" / "stylistics.js"),
+        },
+    )
+
+
 async def subtitle_videos(request: web.Request) -> web.Response:
     """
     GET /api/subtitle/videos
@@ -1185,6 +1198,11 @@ def create_webapp_routes() -> web.Application:
     app.router.add_post('/api/flashcards/sets/{set_id}/cards/{card_id}/image', upload_card_image)
     app.router.add_get('/api/flashcards/sets/{set_id}/cards/{card_id}/image', get_card_image)
     app.router.add_delete('/api/flashcards/sets/{set_id}/cards/{card_id}/image', delete_card_image)
+
+    # Stylistics
+    app.router.add_get('/stylistics', serve_stylistics_app)
+    from bot.webapp.stylistics_routes import install_stylistics_routes
+    install_stylistics_routes(app, get_user_id_from_request, get_registered_user)
 
     # Subtitle Trainer
     app.router.add_get('/subtitle-trainer', serve_subtitle_trainer_app)

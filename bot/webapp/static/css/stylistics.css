@@ -1,0 +1,85 @@
+/* Stylistics Mini App. Loaded after flashcards.css, which provides the card look. */
+
+#app { height: var(--tg-viewport-stable-height, 100dvh); min-height: 0; padding: 16px 20px 20px; overflow: hidden; position: relative; }
+.screen { min-height: 0; }
+#loading { gap: 18px; text-align: center; }
+[hidden] { display: none !important; }
+
+/* Level choice */
+#home { justify-content: center; gap: 22px; }
+.home-head { text-align: center; }
+.home-head h1 { font-size: 34px; }
+.home-head p { margin-top: 10px; color: rgba(255,255,255,.72); font-size: 15px; line-height: 1.45; }
+.levels { display: flex; flex-direction: column; gap: 12px; }
+.level { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 16px; padding: 16px 18px; border-radius: 22px; background: rgba(255,255,255,.05); border: 2px solid rgba(255,255,255,.1); color: #fff; text-align: left; }
+.level b { font-size: 26px; color: var(--level); }
+.level span { font: 400 14px/1.35 var(--font-body); color: rgba(255,255,255,.72); }
+.level em { font-style: normal; font-weight: 600; font-size: 15px; font-variant-numeric: tabular-nums; }
+.level i { grid-column: 1 / -1; height: 5px; margin-top: 8px; border-radius: 5px; background: linear-gradient(90deg, var(--level) var(--known), rgba(255,255,255,.1) var(--known)); }
+.level[aria-pressed="true"] { border-color: var(--accent-color); background: rgba(16,185,129,.12); box-shadow: 0 0 22px rgba(16,185,129,.18); }
+
+/* Card */
+#play { gap: 14px; }
+.top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.top .mode { justify-self: end; font: 600 13px var(--font-heading); color: rgba(255,255,255,.6); }
+.stage { flex: 1; min-height: 0; position: relative; perspective: 1500px; margin-bottom: 14px; }
+.stage .card-stack-bg { max-width: none; max-height: none; inset: 0; background: #171a19; }
+#card { position: absolute; inset: 0; z-index: 10; transform-style: preserve-3d; }
+#card .card-front, #card .card-back { overflow: hidden; background: #141414; }
+#card .card-front { padding: 0; justify-content: flex-start; }
+.scene { width: 100%; flex: 1 1 56%; min-height: 0; position: relative; overflow: hidden; }
+.scene svg { width: 100%; height: 100%; display: block; }
+.scene::after { content: ""; position: absolute; inset: auto 0 -1px; height: 46px; background: linear-gradient(transparent, #141414); }
+.sentence { flex: 0 0 auto; min-height: 120px; display: flex; align-items: center; justify-content: center; padding: 6px 18px 18px; font: 600 22px/1.75 var(--font-heading); word-break: normal; hyphens: none; }
+.sentence.long { font-size: 19px; }
+.slot { display: inline-flex; align-items: center; justify-content: center; min-width: 88px; height: 36px; padding: 0 12px; margin: 0 3px; vertical-align: middle; border-radius: 12px; border: 2px dashed rgba(16,185,129,.6); background: rgba(16,185,129,.08); color: #fff; font: inherit; line-height: 1; transition: none; }
+.slot.full { border-style: solid; background: rgba(16,185,129,.2); }
+.slot.good { background: #0e9f6e; border-color: #6ee7b7; box-shadow: 0 0 26px var(--accent-glow); }
+.slot.bad { background: rgba(255,59,48,.25); border-color: #ff3b30; }
+
+.words { flex-shrink: 0; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 10px; min-height: 104px; }
+.word { background: #1d2120; color: #fff; border: 1px solid rgba(255,255,255,.16); border-bottom-width: 4px; border-radius: 16px; padding: 11px 16px 9px; font: 600 18px var(--font-heading); transition: none; }
+.word.used { visibility: hidden; }
+.fly { position: fixed; z-index: 99; margin: 0; pointer-events: none; }
+.hint { flex-shrink: 0; align-self: center; min-height: 36px; max-width: 100%; padding: 4px 16px; border-radius: 100px; background: rgba(250,204,21,.1); border: 1px solid rgba(250,204,21,.3); color: #facc15; font: 500 14px var(--font-body); display: flex; align-items: center; gap: 8px; visibility: hidden; }
+.dot { position: fixed; z-index: 98; border-radius: 50%; pointer-events: none; }
+#go { flex-shrink: 0; }
+
+/* Back of the card: translations and why the other words do not fit */
+#card .card-back { padding: 20px; text-align: left; align-items: stretch; justify-content: flex-start; gap: 12px; color: #fff; overflow-y: auto; word-break: normal; hyphens: none; }
+#card .card-back > :first-child { margin-top: auto; }
+#card .card-back > :last-child { margin-bottom: auto; }
+.back-title { color: var(--accent-color); font: 700 21px var(--font-heading); display: flex; gap: 8px; align-items: center; }
+.back-de { font: 600 19px/1.4 var(--font-heading); }
+.back-de b { color: #34d399; }
+.back-tr { font: 400 15px/1.45 var(--font-body); color: rgba(255,255,255,.75); margin-top: 4px; }
+.why { display: flex; flex-direction: column; gap: 8px; }
+.why div { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.07); border-radius: 14px; padding: 9px 13px; font: 400 14px/1.4 var(--font-body); color: rgba(255,255,255,.75); }
+.why b { font: 600 16px var(--font-heading); color: #fff; }
+.why .yes { background: rgba(16,185,129,.14); border-color: rgba(16,185,129,.35); }
+
+/* Round result */
+#done { gap: 14px; }
+.result { text-align: center; padding-top: 12px; }
+.result strong { font: 700 64px/1 var(--font-heading); color: var(--accent-color); }
+.result p { margin-top: 10px; font-size: 16px; color: rgba(255,255,255,.75); }
+.review { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.review div { flex-shrink: 0; padding: 13px 16px; border-radius: 18px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); border-left: 4px solid #facc15; }
+.review .ok { border-left-color: var(--accent-color); }
+
+/* Telegram opened at half height or a small phone */
+@media (max-height: 680px) {
+    #app { padding: 10px 16px 12px; }
+    #play { gap: 8px; }
+    .sentence { min-height: 96px; font-size: 19px; line-height: 1.7; padding-bottom: 12px; }
+    .sentence.long { font-size: 17px; }
+    .slot { height: 31px; min-width: 76px; }
+    .words { min-height: 90px; gap: 8px; }
+    .word { font-size: 16px; padding: 8px 13px 6px; }
+    .hint { min-height: 30px; font-size: 13px; }
+    #go, #start { padding: 13px; font-size: 16px; }
+    #home { gap: 14px; }
+    .level { padding: 11px 16px; }
+}
+
+.gap-unit { white-space: nowrap; }

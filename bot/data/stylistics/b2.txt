@@ -1,0 +1,839 @@
+[cafe-1] Ich habe mir am heißen Kaffee die Zunge ___.
+> Я обпік язик гарячою кавою. | Я обжёг язык горячим кофе.
+verbrannt | обпік | обжёг | sich etwas verbrennen: обпекти собі щось. | sich etwas verbrennen: обжечь себе что-то.
+verbannt | вигнав, заборонив | изгнал, запретил | verbannen: без літери r. | verbannen: без буквы r.
+verbraucht | витратив | израсходовал | Про енергію, воду, гроші. | Об энергии, воде, деньгах.
+gebrannt | горів | горел | brennen: без додатка, щось горить саме. | brennen: без дополнения, что-то горит само.
+
+[cafe-2] Das Café hat einen guten ___ und ist deshalb immer voll.
+> Кафе має добру репутацію, тому завжди повне. | У кафе хорошая репутация, поэтому оно всегда полное.
+Ruf | репутація | репутация | einen guten Ruf haben. | einen guten Ruf haben.
+Ruhm | слава | слава | Слава велика, а не «добра»: zu Ruhm kommen. | Слава большая, а не «хорошая»: zu Ruhm kommen.
+Beruf | професія | профессия | Професію має людина, а не кафе. | Профессия есть у человека, а не у кафе.
+Anruf | дзвінок | звонок | ~
+
+[cafe-3] Auf meinen Kaffee am Morgen kann ich nicht ___.
+> Я не можу відмовитися від ранкової кави. | Я не могу отказаться от утреннего кофе.
+verzichten | відмовитися, обійтися без | отказаться, обойтись без | verzichten auf + Akkusativ. | verzichten auf + Akkusativ.
+verachten | зневажати | презирать | Без auf: jemanden verachten. | Без auf: jemanden verachten.
+vernichten | знищити | уничтожить | Без auf: Beweise vernichten. | Без auf: Beweise vernichten.
+berichten | повідомляти | сообщать | berichten über oder von. | berichten über oder von.
+
+[cafe-4] Dieses Café ist bei Studenten sehr ___.
+> Це кафе дуже популярне серед студентів. | Это кафе очень популярно среди студентов.
+beliebt | популярний | популярный | beliebt bei + Dativ. | beliebt bei + Dativ.
+beleibt | огрядний | тучный | Переставлені літери, і кафе вже погладшало. | Переставлены буквы, и кафе уже растолстело.
+verliebt | закоханий | влюблённый | verliebt in + Akkusativ. | verliebt in + Akkusativ.
+belebend | бадьорливий | бодрящий | Про каву або душ: belebend wirken auf. | О кофе или душе: belebend wirken auf.
+
+[cafe-5] Kaffee hat auf mich eine anregende ___.
+> Кава діє на мене збадьорливо. | Кофе действует на меня бодряще.
+Wirkung | дія, вплив | действие, влияние | eine Wirkung auf jemanden haben. | eine Wirkung auf jemanden haben.
+Werbung | реклама | реклама | Werbung für etwas machen. | Werbung für etwas machen.
+Wirklichkeit | дійсність | действительность | in Wirklichkeit: насправді. | in Wirklichkeit: на самом деле.
+Würdigung | гідна оцінка, вшанування | признание заслуг | ~
+
+[train-1] Wir haben den Zug verpasst und mussten eine lange Wartezeit in ___ nehmen.
+> Ми не встигли на потяг і мусили змиритися з довгим очікуванням. | Мы опоздали на поезд и были вынуждены смириться с долгим ожиданием.
+Kauf | in Kauf nehmen: змиритися | in Kauf nehmen: смириться | Прийняти щось неприємне. | Принять что-то неприятное.
+Anspruch | in Anspruch nehmen: скористатися | in Anspruch nehmen: воспользоваться | Про послугу або допомогу. | Об услуге или помощи.
+Empfang | in Empfang nehmen: отримати | in Empfang nehmen: получить | Про посилку або нагороду. | О посылке или награде.
+Betracht | in Betracht ziehen: розглядати | in Betracht ziehen: рассматривать | Тільки з ziehen, а не з nehmen. | Только с ziehen, а не с nehmen.
+
+[train-2] Wegen des Streiks ___ heute viele Züge aus.
+> Через страйк сьогодні скасовано багато потягів. | Из-за забастовки сегодня отменены многие поезда.
+fallen | падають, тут: скасовані | падают, здесь: отменены | ausfallen: не відбутися. | ausfallen: не состояться.
+steigen | піднімаються | поднимаются | aussteigen: виходять пасажири, а не потяги. | aussteigen: выходят пассажиры, а не поезда.
+gehen | ідуть | идут | ausgehen: світло гасне, люди йдуть розважатися. | ausgehen: свет гаснет, люди идут развлекаться.
+kommen | приходять | приходят | mit etwas auskommen: обходитися чимось. | mit etwas auskommen: обходиться чем-то.
+
+[train-3] Der Zug hat die Verspätung unterwegs wieder ___.
+> Дорогою потяг надолужив запізнення. | По дороге поезд нагнал опоздание.
+aufgeholt | надолужив | нагнал | eine Verspätung aufholen. | eine Verspätung aufholen.
+überholt | обігнав | обогнал | Обганяють інший транспорт. | Обгоняют другой транспорт.
+nachgeholt | зробив пізніше пропущене | сделал позже пропущенное | Про урок або свято: eine Prüfung nachholen. | Об уроке или празднике: eine Prüfung nachholen.
+abgeholt | забрав | забрал | Когось із вокзалу. | Кого-то с вокзала.
+
+[train-4] Ich bin auf den letzten ___ noch in den Zug gesprungen.
+> Я в останню мить устиг заскочити в потяг. | Я в последний момент успел заскочить в поезд.
+Drücker | тут: в останню мить | здесь: в последний момент | Сталий вислів: auf den letzten Drücker. | Устойчивое выражение: auf den letzten Drücker.
+Moment | момент | момент | Інший прийменник: im letzten Moment. | Другой предлог: im letzten Moment.
+Druck | тиск | давление | unter Druck stehen: бути під тиском. | unter Druck stehen: быть под давлением.
+Stand | стан, рівень | состояние, уровень | auf dem neuesten Stand: в курсі останніх новин. | auf dem neuesten Stand: в курсе последних новостей.
+
+[train-5] Die Bahn hat uns den Fahrpreis ___.
+> Залізниця повернула нам вартість квитків. | Железная дорога вернула нам стоимость билетов.
+erstattet | повернула, відшкодувала | вернула, возместила | Kosten erstatten. | Kosten erstatten.
+gestattet | дозволила | разрешила | gestatten = erlauben. | gestatten = erlauben.
+ausgestattet | оснастила | оснастила | ausstatten mit + Dativ. | ausstatten mit + Dativ.
+bestattet | поховала | похоронила | Навіть якщо квиток дорогий, його не ховають. | Даже дорогой билет не хоронят.
+
+[rain-1] Dank des Regenschirms blieb sie trotz des Regens ___ trocken.
+> Завдяки парасолі вона, попри дощ, лишилася переважно сухою. | Благодаря зонту она, несмотря на дождь, осталась в основном сухой.
+weitgehend | значною мірою, майже повністю | в значительной мере, почти полностью | Ступінь: weitgehend trocken. | Степень: weitgehend trocken.
+weitreichend | далекосяжний | далекоидущий | Про наслідки: weitreichende Folgen. | О последствиях: weitreichende Folgen.
+umgehend | негайно | немедленно | Про час: umgehend antworten. | О времени: umgehend antworten.
+eingehend | ґрунтовно | обстоятельно | Про вивчення: eingehend prüfen. | Об изучении: eingehend prüfen.
+
+[rain-2] Gegen Abend hat der Regen endlich ___.
+> Надвечір дощ нарешті вщух. | К вечеру дождь наконец утих.
+nachgelassen | вщух, послабився | утих, ослаб | Про дощ, біль, увагу. | О дожде, боли, внимании.
+hinterlassen | залишив по собі | оставил после себя | Потрібен додаток: Spuren hinterlassen. | Нужно дополнение: Spuren hinterlassen.
+zugelassen | допустив | допустил | Потрібен додаток: etwas zulassen. | Нужно дополнение: etwas zulassen.
+verlassen | покинув | покинул | Потрібен додаток: das Haus verlassen. | Нужно дополнение: das Haus verlassen.
+
+[rain-3] Auf dem Heimweg sind wir in ein heftiges Gewitter ___.
+> Дорогою додому ми потрапили в сильну грозу. | По дороге домой мы попали в сильную грозу.
+geraten | потрапили | попали | geraten in + Akkusativ, з sein. | geraten in + Akkusativ, с sein.
+gerettet | врятовані | спасены | retten vor oder aus, а не in. | retten vor oder aus, а не in.
+verraten | зраджені, видали | преданы, выдали | ein Geheimnis verraten. | ein Geheimnis verraten.
+beraten | проконсультовані | проконсультированы | jemanden beraten. | jemanden beraten.
+
+[rain-4] Nach dem tagelangen Regen ist der Fluss über die Ufer ___.
+> Після багатоденного дощу річка вийшла з берегів. | После многодневного дождя река вышла из берегов.
+getreten | вийшла, ступила | вышла, ступила | Сталий вислів: über die Ufer treten. | Устойчивое выражение: über die Ufer treten.
+betreten | увійшла | вошла | Потрібен додаток: den Raum betreten. | Нужно дополнение: den Raum betreten.
+vertreten | представлена, замінена | представлена, замещена | einen Kollegen vertreten. | einen Kollegen vertreten.
+gestritten | сварилася | ссорилась | Від streiten, з допоміжним haben. | От streiten, со вспомогательным haben.
+
+[rain-5] Ohne Schirm waren wir in Minuten bis auf die ___ nass.
+> Без парасолі ми за лічені хвилини змокли до нитки. | Без зонта мы за считаные минуты промокли до нитки.
+Haut | шкіра | кожа | nass bis auf die Haut: змоклий до нитки. | nass bis auf die Haut: промокший до нитки.
+Hütte | хатина | хижина | ~
+Haube | чепець, капот | чепец, капот | unter die Haube kommen: вийти заміж. | unter die Haube kommen: выйти замуж.
+Hitze | спека | жара | ~
+
+[phone-1] Vor der Reise sollte man sich ___, dass das Handy geladen ist.
+> Перед подорожжю варто пересвідчитися, що телефон заряджений. | Перед поездкой стоит удостовериться, что телефон заряжен.
+vergewissern | пересвідчитися | удостовериться | sich vergewissern, dass … | sich vergewissern, dass …
+verwirklichen | здійснити, реалізувати | осуществить, реализовать | Про мрію або себе. | О мечте или о себе.
+verweigern | відмовити | отказать | Про допомогу або згоду. | О помощи или согласии.
+vervielfältigen | розмножити | размножить | Про копії документа. | О копиях документа.
+
+[phone-2] Er war so wütend, dass er mitten im Gespräch einfach ___.
+> Він так розлютився, що посеред розмови просто кинув слухавку. | Он так разозлился, что посреди разговора просто бросил трубку.
+auflegte | поклав слухавку | положил трубку | Єдине з цих дієслів, що тут стоїть без додатка. | Единственный из этих глаголов, что здесь стоит без дополнения.
+ablegte | зняв, склав (іспит) | снял, сдал (экзамен) | eine Prüfung ablegen. | eine Prüfung ablegen.
+vorlegte | пред'явив | предъявил | einen Ausweis vorlegen. | einen Ausweis vorlegen.
+einlegte | вклав, подав | вложил, подал | eine Pause einlegen: зробити перерву. | eine Pause einlegen: сделать перерыв.
+
+[phone-3] Ich habe es mehrmals versucht, konnte sie telefonisch aber nicht ___.
+> Я пробував кілька разів, але не зміг до неї додзвонитися. | Я пробовал несколько раз, но не смог до неё дозвониться.
+erreichen | досягти, додзвонитися | достичь, дозвониться | jemanden telefonisch erreichen. | jemanden telefonisch erreichen.
+ausreichen | вистачати | хватать | Без прямого додатка: das reicht aus. | Без прямого дополнения: das reicht aus.
+überreichen | урочисто вручити | торжественно вручить | einen Preis überreichen. | einen Preis überreichen.
+einreichen | подати (документи) | подать (документы) | einen Antrag einreichen. | einen Antrag einreichen.
+
+[phone-4] Das Handy ist aus unserem Alltag nicht mehr ___.
+> Наше повсякдення вже неможливо уявити без телефону. | Нашу повседневную жизнь уже невозможно представить без телефона.
+wegzudenken | уявити без нього | представить без него | nicht wegzudenken sein aus + Dativ. | nicht wegzudenken sein aus + Dativ.
+auszudenken | вигадати | выдумать | sich etwas ausdenken: вигадати. | sich etwas ausdenken: выдумать.
+nachzudenken | обміркувати | обдумать | nachdenken über + Akkusativ. | nachdenken über + Akkusativ.
+umzudenken | змінити спосіб мислення | изменить образ мыслей | Про людей, які переглядають свої погляди. | О людях, которые пересматривают взгляды.
+
+[phone-5] Mein altes Handy hat endgültig den ___ aufgegeben.
+> Мій старий телефон остаточно зламався. | Мой старый телефон окончательно сломался.
+Geist | дух | дух | den Geist aufgeben: вийти з ладу. | den Geist aufgeben: выйти из строя.
+Löffel | ложка | ложка | Інше дієслово: den Löffel abgeben, «врізати дуба». | Другой глагол: den Löffel abgeben, «отбросить коньки».
+Gast | гість | гость | ~
+Verstand | розум | разум | den Verstand verlieren: збожеволіти. | den Verstand verlieren: сойти с ума.
+
+[vase-1] Die Katze hat die Vase bestimmt nicht mit ___ umgestoßen.
+> Кішка напевно перекинула вазу не навмисно. | Кошка наверняка опрокинула вазу не нарочно.
+Absicht | намір | намерение | mit Absicht: навмисно. | mit Absicht: нарочно.
+Ansicht | погляд, думка | взгляд, мнение | meiner Ansicht nach: на мою думку. | meiner Ansicht nach: по моему мнению.
+Aussicht | краєвид, перспектива | вид, перспектива | ein Zimmer mit Aussicht. | ein Zimmer mit Aussicht.
+Einsicht | розуміння, усвідомлення | понимание, осознание | Визнання своєї помилки. | Признание своей ошибки.
+
+[vase-2] Für den Schaden muss die Versicherung ___.
+> Збитки має покрити страхова. | Ущерб должна покрыть страховая.
+aufkommen | покрити, відшкодувати | покрыть, возместить | aufkommen für + Akkusativ. | aufkommen für + Akkusativ.
+auskommen | обходитися, ладнати | обходиться, ладить | auskommen mit + Dativ. | auskommen mit + Dativ.
+ankommen | прибути, залежати | прибыть, зависеть | es kommt auf etwas an. | es kommt auf etwas an.
+umkommen | загинути | погибнуть | Про людей. | О людях.
+
+[vase-3] Die Vase stammt aus dem 18. Jahrhundert und ist von unschätzbarem ___.
+> Ваза походить із XVIII століття і має неоціненну вартість. | Ваза относится к XVIII веку и имеет неоценимую ценность.
+Wert | цінність, вартість | ценность, стоимость | von unschätzbarem Wert. | von unschätzbarem Wert.
+Preis | ціна, приз | цена, приз | Ціну завжди можна назвати: zu einem hohen Preis. | Цену всегда можно назвать: zu einem hohen Preis.
+Würde | гідність | достоинство | Жіночий рід: die Würde. | Женский род: die Würde.
+Verdienst | заслуга, заробіток | заслуга, заработок | Про людину. | О человеке.
+
+[vase-4] Er hat die Vase zerbrochen und es dann seiner Schwester in die ___ geschoben.
+> Він розбив вазу, а потім звалив провину на сестру. | Он разбил вазу, а потом свалил вину на сестру.
+Schuhe | черевики | ботинки | jemandem etwas in die Schuhe schieben: звалити провину. | jemandem etwas in die Schuhe schieben: свалить вину.
+Strümpfe | панчохи | чулки | sich auf die Strümpfe machen: вирушити. | sich auf die Strümpfe machen: отправиться.
+Füße | ступні | ступни | jemandem zu Füßen liegen: обожнювати. | jemandem zu Füßen liegen: обожать.
+Ärmel | рукави | рукава | etwas aus dem Ärmel schütteln: зробити легко. | etwas aus dem Ärmel schütteln: сделать легко.
+
+[vase-5] Beim Umzug ist die Vase zum Glück ___ geblieben.
+> Під час переїзду ваза, на щастя, залишилася цілою. | При переезде ваза, к счастью, осталась целой.
+heil | цілий, неушкоджений | целый, невредимый | heil bleiben: вціліти. | heil bleiben: уцелеть.
+heilig | святий | святой | ~
+heiser | захриплий | охрипший | Про голос. | О голосе.
+heiter | веселий, ясний | весёлый, ясный | Про настрій або погоду. | О настроении или погоде.
+
+[alarm-1] Ich habe den Wecker ___ und bin deshalb zu spät gekommen.
+> Я не почув будильника і тому запізнився. | Я не услышал будильник и поэтому опоздал.
+überhört | не почув, прослухав | не услышал, прослушал | über- тут означає «пропустити». | über- здесь значит «пропустить».
+verhört | допитав | допросил | sich verhören: почути неправильно. | sich verhören: услышать неправильно.
+zugehört | слухав уважно | слушал внимательно | zuhören вимагає Dativ: dem Lehrer. | zuhören требует Dativ: dem Lehrer.
+aufgehört | припинив | прекратил | aufhören mit etwas, без Akkusativ. | aufhören mit etwas, без Akkusativ.
+
+[alarm-2] Morgens komme ich nur schwer aus den ___.
+> Вранці мені важко вилізти з ліжка. | Утром мне трудно вылезти из постели.
+Federn | пір'я, пружини | перья, пружины | aus den Federn kommen: вилізти з ліжка. | aus den Federn kommen: вылезти из постели.
+Fäden | нитки | нитки | den Faden verlieren: загубити думку. | den Faden verlieren: потерять мысль.
+Feldern | поля | поля | ~
+Fächern | полиці, предмети | полки, предметы | ~
+
+[alarm-3] An das frühe Aufstehen habe ich mich inzwischen ___.
+> До раннього підйому я вже звик. | К раннему подъёму я уже привык.
+gewöhnt | звик | привык | sich gewöhnen an + Akkusativ. | sich gewöhnen an + Akkusativ.
+verwöhnt | розпестив | избаловал | ein Kind verwöhnen. | ein Kind verwöhnen.
+erwähnt | згадав (у розмові) | упомянул | Без an: ein Thema erwähnen. | Без an: ein Thema erwähnen.
+bewohnt | заселив, населений | населял, населённый | ein bewohntes Haus. | ein bewohntes Haus.
+
+[alarm-4] Kaum ___ der Wecker geklingelt, da stand sie schon unter der Dusche.
+> Щойно задзвонив будильник, а вона вже стояла під душем. | Едва зазвонил будильник, а она уже стояла под душем.
+hatte | допоміжне дієслово | вспомогательный глагол | Plusquamperfekt: спершу дзвінок, потім душ. | Plusquamperfekt: сначала звонок, потом душ.
+hätte | мав би | имел бы | Konjunktiv II, а дзвінок був насправді. | Konjunktiv II, а звонок был на самом деле.
+war | був | был | klingeln утворює перфект з haben. | klingeln образует перфект с haben.
+wurde | став | стал | Для пасиву, а будильник дзвонить сам. | Для пассива, а будильник звонит сам.
+
+[alarm-5] Er schlief so ___, dass er den Wecker nicht hörte.
+> Він спав так міцно, що не почув будильника. | Он спал так крепко, что не услышал будильник.
+fest | міцно | крепко | fest schlafen, також tief schlafen. | fest schlafen, также tief schlafen.
+fast | майже | почти | Одна літера, і замість «міцно» виходить «майже». | Одна буква, и вместо «крепко» выходит «почти».
+stark | сильно | сильно | Про дощ або біль, а не про сон. | О дожде или боли, а не о сне.
+streng | суворо | строго | ~
+
+[rocket-1] Der Start der Rakete ___ völlig reibungslos.
+> Старт ракети пройшов цілком гладко. | Старт ракеты прошёл совершенно гладко.
+verlief | пройшов | прошёл | verlaufen: про перебіг події. | verlaufen: о ходе события.
+verließ | покинув | покинул | verlassen: потрібен додаток. | verlassen: нужно дополнение.
+verlieh | надав, позичив | присвоил, одолжил | verleihen: нагороду або гроші. | verleihen: награду или деньги.
+verlor | втратив | потерял | verlieren: потрібен додаток. | verlieren: нужно дополнение.
+
+[rocket-2] Die Mission ist an einem technischen Defekt ___.
+> Місія зазнала невдачі через технічну несправність. | Миссия провалилась из-за технической неисправности.
+gescheitert | зазнала невдачі | потерпела неудачу | scheitern an + Dativ. | scheitern an + Dativ.
+gescheit | кмітлива | толковая | Про людину: ein gescheites Kind. | О человеке: ein gescheites Kind.
+geschieden | розлучена | разведённая | Від scheiden. | От scheiden.
+geschehen | сталася | случилась | Без an: ein Unglück ist geschehen. | Без an: ein Unglück ist geschehen.
+
+[rocket-3] Die Forscher haben einen wichtigen Durchbruch ___.
+> Дослідники здійснили важливий прорив. | Исследователи совершили важный прорыв.
+erzielt | досягли | достигли | einen Durchbruch erzielen. | einen Durchbruch erzielen.
+erzählt | розповіли | рассказали | Про історію: eine Geschichte erzählen. | Об истории: eine Geschichte erzählen.
+gezielt | цілили, цілеспрямовано | целились, целенаправленно | zielen auf + Akkusativ. | zielen auf + Akkusativ.
+erzogen | виховали | воспитали | Про дітей. | О детях.
+
+[rocket-4] Der Bau der Rakete hat Milliarden ___.
+> Будівництво ракети поглинуло мільярди. | Строительство ракеты поглотило миллиарды.
+verschlungen | поглинуло | поглотило | Буквально «проковтнуло». | Буквально «проглотило».
+verschlossen | замкнуло | заперло | Від verschließen: про двері. | От verschließen: о двери.
+verschlafen | проспало | проспало | ~
+verschwiegen | замовчало | умолчало | Замовчує людина. | Умалчивает человек.
+
+[rocket-5] Der Funkkontakt zur Raumstation ist plötzlich ___.
+> Радіозв'язок із космічною станцією раптово обірвався. | Радиосвязь с космической станцией внезапно оборвалась.
+abgebrochen | обірвався | оборвался | Контакт або розмова припиняється. | Контакт или разговор прерывается.
+aufgebrochen | вирушив, зламаний | отправился, взломан | Про людей у дорозі або замок. | О людях в пути или о замке.
+ausgebrochen | спалахнув, утік | вспыхнул, сбежал | Про пожежу, війну, в'язня. | О пожаре, войне, заключённом.
+eingebrochen | провалився, вдерся | провалился, вломился | Про злодія або лід. | О воре или льде.
+
+[lamp-1] Das grelle Licht ___ mich daran einzuschlafen.
+> Різке світло заважає мені заснути. | Резкий свет мешает мне заснуть.
+hindert | заважає | мешает | jemanden an etwas hindern: людину. | jemanden an etwas hindern: человеку.
+verhindert | запобігає | предотвращает | Запобігають події, а не людині: einen Unfall verhindern. | Предотвращают событие, а не человека: einen Unfall verhindern.
+vermindert | зменшує | уменьшает | Про кількість або ризик. | О количестве или риске.
+behindert | ускладнює рух | затрудняет движение | Без daran: den Verkehr behindern. | Без daran: den Verkehr behindern.
+
+[lamp-2] Jetzt verstehe ich es! Mir ist endlich ein ___ aufgegangen.
+> Тепер розумію! До мене нарешті дійшло. | Теперь понимаю! До меня наконец дошло.
+Licht | світло | свет | mir geht ein Licht auf: до мене дійшло. | mir geht ein Licht auf: до меня дошло.
+Blitz | блискавка | молния | wie ein Blitz aus heiterem Himmel: як грім серед ясного неба. | wie ein Blitz aus heiterem Himmel: как гром среди ясного неба.
+Feuer | вогонь | огонь | Feuer und Flamme sein: бути в захваті. | Feuer und Flamme sein: быть в восторге.
+Funke | іскра | искра | der Funke springt über: запал передається. | der Funke springt über: задор передаётся.
+
+[lamp-3] Moderne Lampen ___ deutlich weniger Strom.
+> Сучасні лампи споживають значно менше струму. | Современные лампы потребляют значительно меньше тока.
+verbrauchen | споживають, витрачають | потребляют, расходуют | Після цього струму вже немає. | После этого тока уже нет.
+gebrauchen | користуються | пользуются | Про предмет, який залишається: ein Werkzeug gebrauchen. | О предмете, который остаётся: ein Werkzeug gebrauchen.
+verbieten | забороняють | запрещают | ~
+vertreiben | проганяють, збувають | прогоняют, сбывают | sich die Zeit vertreiben: згаяти час. | sich die Zeit vertreiben: скоротать время.
+
+[lamp-4] Sie war so müde, dass ihr beim Lesen die Augen ___.
+> Вона була така втомлена, що під час читання в неї злипалися очі. | Она так устала, что во время чтения у неё слипались глаза.
+zufielen | заплющувалися | закрывались | mir fallen die Augen zu. | mir fallen die Augen zu.
+auffielen | впадали в око | бросались в глаза | jemandem auffallen: бути помітним. | jemandem auffallen: быть заметным.
+einfielen | спадали на думку | приходили в голову | Про ідею: mir fällt etwas ein. | Об идее: mir fällt etwas ein.
+ausfielen | випадали, не відбувалися | выпадали, не состоялись | Про волосся або уроки. | О волосах или уроках.
+
+[lamp-5] Sie liegt nachts stundenlang wach, weil sie unter ___ leidet.
+> Вона годинами лежить уночі без сну, бо страждає на безсоння. | Она часами лежит ночью без сна, потому что страдает бессонницей.
+Schlaflosigkeit | безсоння | бессонница | -los: без чогось. | -los: без чего-то.
+Schläfrigkeit | сонливість | сонливость | Навпаки: тоді вона одразу б заснула. | Наоборот: тогда она сразу бы заснула.
+Schlagfertigkeit | дотепність | находчивость в ответах | Вміння швидко й влучно відповісти. | Умение быстро и метко ответить.
+Sorglosigkeit | безтурботність | беззаботность | Безтурботні сплять спокійно. | Беззаботные спят спокойно.
+
+[snowman-1] Es ist den Kindern ___, einen riesigen Schneemann zu bauen.
+> Дітям вдалося зліпити величезного сніговика. | Детям удалось слепить огромного снеговика.
+gelungen | вдалося | удалось | es ist jemandem gelungen: Dativ і sein. | es ist jemandem gelungen: Dativ и sein.
+geschafft | впоралися | справились | Той самий зміст, але інакше: die Kinder haben es geschafft. | Тот же смысл, но иначе: die Kinder haben es geschafft.
+geklungen | звучало | звучало | Від klingen: про звук. | От klingen: о звуке.
+gezwungen | змушені | вынуждены | Від zwingen: примушувати. | От zwingen: заставлять.
+
+[snowman-2] Pass auf, dass du auf dem glatten Weg nicht ___!
+> Дивись не послизнися на слизькій доріжці! | Смотри не поскользнись на скользкой дорожке!
+ausrutschst | послизнешся | поскользнёшься | Від ausrutschen. | От ausrutschen.
+ausreist | виїдеш із країни | выедешь из страны | Про кордон. | О границе.
+ausrichtest | передаси, влаштуєш | передашь, устроишь | jemandem etwas ausrichten. | jemandem etwas ausrichten.
+auslachst | висмієш | высмеешь | Потрібен додаток: jemanden auslachen. | Нужно дополнение: jemanden auslachen.
+
+[snowman-3] Je länger die Sonne scheint, ___ schneller schmilzt der Schneemann.
+> Що довше світить сонце, то швидше тане сніговик. | Чем дольше светит солнце, тем быстрее тает снеговик.
+desto | тим | тем | je ..., desto ... | je ..., desto ...
+deshalb | тому | поэтому | Причина, без пари з je. | Причина, без пары с je.
+sodass | так що | так что | Дієслово стояло б у кінці. | Глагол стоял бы в конце.
+dennoch | попри це | тем не менее | Протиставлення, без пари з je. | Противопоставление, без пары с je.
+
+[snowman-4] Geht ruhig weiter spielen, die Kälte macht mir nichts ___.
+> Грайтеся собі далі, холод мені не заважає. | Играйте себе дальше, холод мне не мешает.
+aus | тут: не заважає | здесь: не мешает | das macht mir nichts aus. | das macht mir nichts aus.
+an | на | на | anmachen: увімкнути. | anmachen: включить.
+nach | після | после | nachmachen: повторювати за кимось. | nachmachen: повторять за кем-то.
+weg | геть | прочь | wegmachen: прибрати пляму. | wegmachen: убрать пятно.
+
+[snowman-5] Vom Schneemann ist nach dem warmen Tag kaum etwas ___.
+> Після теплого дня від сніговика майже нічого не залишилося. | После тёплого дня от снеговика почти ничего не осталось.
+übrig | що залишився | оставшийся | übrig sein: залишитися. | übrig sein: остаться.
+übrigens | до речі | кстати | Вставне слово на початку думки. | Вводное слово в начале мысли.
+üblich | звичний, заведений | обычный, принятый | wie üblich: як завжди. | wie üblich: как обычно.
+überflüssig | зайвий | лишний | Без von: das ist überflüssig. | Без von: das ist überflüssig.
+
+[goal-1] Der Stürmer hat seine Chance eiskalt ___.
+> Нападник холоднокровно використав свій шанс. | Нападающий хладнокровно использовал свой шанс.
+genutzt | використав | использовал | eine Chance nutzen: сталий вислів. | eine Chance nutzen: устойчивое выражение.
+benutzt | користувався | пользовался | Про предмет: ein Werkzeug benutzen. | О предмете: ein Werkzeug benutzen.
+abgenutzt | зносив | износил | Про старі речі: abgenutzte Schuhe. | О старых вещах: abgenutzte Schuhe.
+geputzt | почистив | почистил | ~
+
+[goal-2] Der Torwart hat den Elfmeter ___.
+> Воротар відбив пенальті. | Вратарь отбил пенальти.
+gehalten | утримав, відбив | удержал, отбил | Про м'яч: einen Elfmeter halten. | О мяче: einen Elfmeter halten.
+enthalten | містив | содержал | Вміст: Der Saft enthält Zucker. | Содержимое: Der Saft enthält Zucker.
+unterhalten | розважав, утримував | развлекал, содержал | Глядачів можна, а пенальті ні. | Зрителей можно, а пенальти нет.
+verhalten | поводився | вёл себя | Лише sich verhalten. | Только sich verhalten.
+
+[goal-3] Unsere Mannschaft war dem Gegner in jeder Hinsicht ___.
+> Наша команда в усьому перевершувала суперника. | Наша команда во всём превосходила соперника.
+überlegen | що переважає | превосходящий | jemandem überlegen sein. | jemandem überlegen sein.
+überlegt | обдуманий | обдуманный | überlegt handeln: діяти обдумано. | überlegt handeln: действовать обдуманно.
+verlegen | зніяковілий | смущённый | Про людину, без Dativ. | О человеке, без Dativ.
+überliefert | переданий з покоління в покоління | переданный из поколения в поколение | Про легенду або звичай. | О легенде или обычае.
+
+[goal-4] Der Trainer hat die Verantwortung für die Niederlage ___.
+> Тренер узяв на себе відповідальність за поразку. | Тренер взял на себя ответственность за поражение.
+übernommen | узяв на себе | взял на себя | Verantwortung übernehmen. | Verantwortung übernehmen.
+unternommen | здійснив, зробив | предпринял | eine Reise unternehmen. | eine Reise unternehmen.
+vorgenommen | здійснив, запланував | произвёл, запланировал | sich etwas vornehmen: поставити собі за мету. | sich etwas vornehmen: поставить себе целью.
+eingenommen | прийняв, зайняв | принял, занял | Medikamente einnehmen. | Medikamente einnehmen.
+
+[goal-5] Der Schiedsrichter hat dem Verteidiger die Rote Karte ___.
+> Суддя показав захиснику червону картку. | Судья показал защитнику красную карточку.
+gezeigt | показав | показал | Від zeigen. | От zeigen.
+gezeugt | зачав | зачал | Від zeugen: eu замість ei, і зміст геть інший. | От zeugen: eu вместо ei, и смысл совсем другой.
+bezeugt | засвідчив | засвидетельствовал | Про свідка в суді. | О свидетеле в суде.
+gezögert | вагався | колебался | Без прямого додатка. | Без прямого дополнения.
+
+[fishing-1] Mit so einem riesigen Fang hatte niemand ___.
+> На такий величезний улов ніхто не розраховував. | На такой огромный улов никто не рассчитывал.
+gerechnet | розраховував | рассчитывал | rechnen mit: очікувати чогось. | rechnen mit: ожидать чего-то.
+berechnet | обчислив | вычислил | Без mit: den Preis berechnen. | Без mit: den Preis berechnen.
+erwartet | очікував | ожидал | Без mit: etwas erwarten. | Без mit: etwas erwarten.
+geregnet | дощило | шёл дождь | Переставлені літери: es hat geregnet. | Переставлены буквы: es hat geregnet.
+
+[fishing-2] Beim Angeln muss man viel Geduld ___.
+> Для риболовлі треба набратися багато терпіння. | Для рыбалки нужно набраться много терпения.
+aufbringen | знайти в собі, виявити | найти в себе, проявить | Geduld oder Mut aufbringen. | Geduld oder Mut aufbringen.
+beibringen | навчити | научить | jemandem etwas beibringen. | jemandem etwas beibringen.
+umbringen | вбити | убить | ~
+unterbringen | розмістити | разместить | Gäste unterbringen. | Gäste unterbringen.
+
+[fishing-3] Den ganzen Tag hat nichts angebissen, wir kamen mit leeren ___ zurück.
+> Цілий день не клювало, і ми повернулися з порожніми руками. | Целый день не клевало, и мы вернулись с пустыми руками.
+Händen | руки | руки | mit leeren Händen: ні з чим. | mit leeren Händen: ни с чем.
+Hemden | сорочки | рубашки | ~
+Wänden | стіни | стены | ~
+Hunden | собаки | собаки | vor die Hunde gehen: зійти нанівець. | vor die Hunde gehen: пойти прахом.
+
+[fishing-4] Der größte Fisch ist mir im letzten Moment ___.
+> Найбільша риба втекла від мене в останній момент. | Самая большая рыба ушла от меня в последний момент.
+entkommen | утекла | сбежала | jemandem entkommen: Dativ. | jemandem entkommen: Dativ.
+bekommen | отримана, пішла на користь | получена, пошла на пользу | Das Essen ist mir gut bekommen. | Das Essen ist mir gut bekommen.
+vorgekommen | здалася | показалась | Es kam mir seltsam vor. | Es kam mir seltsam vor.
+verkommen | занепала | пришла в упадок | Про будинок або людину. | О доме или человеке.
+
+[fishing-5] Die Polizei hat keine Spur und ___ noch im Trüben.
+> Поліція не має жодного сліду й досі діє наосліп. | У полиции нет ни одного следа, и она пока действует вслепую.
+fischt | рибалить | рыбачит | im Trüben fischen: діяти без ясності. | im Trüben fischen: действовать без ясности.
+mischt | змішує | смешивает | Потрібен додаток: Karten mischen. | Нужно дополнение: Karten mischen.
+frisst | жере | жрёт | ~
+frischt | освіжає | освежает | auffrischen: Kenntnisse auffrischen. | auffrischen: Kenntnisse auffrischen.
+
+[beach-1] Am Strand kann ich endlich vom Alltag ___.
+> На пляжі я нарешті можу відволіктися від буднів. | На пляже я наконец могу отвлечься от будней.
+abschalten | відволіктися, розслабитися | отвлечься, расслабиться | У переносному значенні про людину. | В переносном смысле о человеке.
+ausschalten | вимкнути | выключить | Лише про прилад або суперника. | Только о приборе или сопернике.
+abschaffen | скасувати | отменить | Про закон або правило. | О законе или правиле.
+abschneiden | відрізати | отрезать | gut abschneiden: показати добрий результат. | gut abschneiden: показать хороший результат.
+
+[beach-2] Wir haben den Urlaub am Meer in vollen ___ genossen.
+> Ми сповна насолодилися відпусткою на морі. | Мы в полной мере насладились отпуском на море.
+Zügen | ковтки, потяги | глотки, поезда | in vollen Zügen genießen: сповна. | in vollen Zügen genießen: в полной мере.
+Zeugen | свідки | свидетели | ~
+Ziegen | кози | козы | ~
+Zungen | язики | языки | ~
+
+[beach-3] Das Hotel entsprach leider nicht unseren ___.
+> На жаль, готель не виправдав наших очікувань. | К сожалению, отель не оправдал наших ожиданий.
+Erwartungen | очікування | ожидания | den Erwartungen entsprechen. | den Erwartungen entsprechen.
+Erwähnungen | згадки | упоминания | Від erwähnen. | От erwähnen.
+Erkältungen | застуди | простуды | ~
+Verwarnungen | попередження, штрафи | предупреждения, штрафы | ~
+
+[beach-4] Die kleine Bucht ist nur zu Fuß ___.
+> До маленької бухти можна дістатися лише пішки. | До маленькой бухты можно добраться только пешком.
+erreichbar | досяжна | достижима | -bar: можна дістатися. | -bar: можно добраться.
+ausreichend | достатня | достаточная | Про кількість. | О количестве.
+reichlich | щедрий, удосталь | обильный, вдоволь | Про кількість. | О количестве.
+bereit | готова | готова | bereit zu + Dativ: готовий до чогось. | bereit zu + Dativ: готов к чему-то.
+
+[beach-5] Zu viel Sonne ___ der Haut.
+> Забагато сонця шкодить шкірі. | Слишком много солнца вредит коже.
+schadet | шкодить | вредит | schaden + Dativ: der Haut. | schaden + Dativ: der Haut.
+beschädigt | пошкоджує | повреждает | Akkusativ і лише про речі. | Akkusativ и только о вещах.
+verletzt | ранить | ранит | Akkusativ: die Haut. | Akkusativ: die Haut.
+gefährdet | наражає на небезпеку | подвергает опасности | Akkusativ: die Haut. | Akkusativ: die Haut.
+
+[kitchen-1] Die Suppe ist völlig versalzen und damit ___.
+> Суп геть пересолений, тож його неможливо їсти. | Суп совершенно пересолен, так что есть его невозможно.
+ungenießbar | неїстівний | несъедобный | Від genießen: неможливо споживати. | От genießen: невозможно употреблять.
+unermüdlich | невтомний | неутомимый | Про людину. | О человеке.
+unverzüglich | негайно | незамедлительно | Про час: unverzüglich melden. | О времени: unverzüglich melden.
+unersetzlich | незамінний | незаменимый | Такий суп замінити якраз варто. | Такой суп как раз стоит заменить.
+
+[kitchen-2] Zu viele Köche ___ den Brei.
+> Де багато кухарів, там каша зіпсована. | У семи нянек дитя без глазу.
+verderben | псують | портят | Прислів'я: багато помічників заважають. | Пословица: много помощников мешают.
+verdienen | заробляють, заслуговують | зарабатывают, заслуживают | ~
+vererben | передають у спадок | передают по наследству | ~
+verbergen | приховують | скрывают | Переставлені літери: verderben і verbergen. | Переставлены буквы: verderben и verbergen.
+
+[kitchen-3] Sie hat das Essen nach einem alten Familienrezept ___.
+> Вона приготувала страву за старим сімейним рецептом. | Она приготовила блюдо по старому семейному рецепту.
+zubereitet | приготувала | приготовила | Speisen zubereiten. | Speisen zubereiten.
+verbreitet | поширила | распространила | Про новину або чутку. | О новости или слухе.
+ausgebreitet | розстелила, розкинула | расстелила, раскинула | eine Decke ausbreiten. | eine Decke ausbreiten.
+bereut | пошкодувала | пожалела | etwas bereuen: шкодувати про вчинок. | etwas bereuen: жалеть о поступке.
+
+[kitchen-4] Zum Schluss wird der Auflauf mit Käse ___.
+> Наприкінці запіканку запікають із сиром. | В конце запеканку запекают с сыром.
+überbacken | запікають зверху | запекают сверху | mit Käse überbacken. | mit Käse überbacken.
+überredet | умовляють | уговаривают | Людину, а не запіканку. | Человека, а не запеканку.
+überfahren | переїжджають | переезжают | Машиною. | Машиной.
+überwiesen | переказують | переводят | Про гроші. | О деньгах.
+
+[kitchen-5] Die Milch solltest du wegschütten, sie ist längst ___.
+> Молоко краще вилий, його термін давно минув. | Молоко лучше вылей, его срок давно истёк.
+abgelaufen | прострочене | просрочено | Про термін придатності або паспорт. | О сроке годности или паспорте.
+entlaufen | утекло | сбежало | Про домашню тварину. | О домашнем животном.
+angelaufen | запотіло, почалося | запотело, началось | Про скло або проєкт. | О стекле или проекте.
+zugelaufen | прибилося | прибилось | Про чужого кота. | О чужом коте.
+
+[doctor-1] Diese Symptome sollte man nicht auf die leichte ___ nehmen.
+> До цих симптомів не варто ставитися легковажно. | К этим симптомам не стоит относиться легкомысленно.
+Schulter | плече | плечо | etwas auf die leichte Schulter nehmen. | etwas auf die leichte Schulter nehmen.
+Schublade | шухляда | ящик стола | in eine Schublade stecken: навісити ярлик. | in eine Schublade stecken: навесить ярлык.
+Schuld | вина | вина | die Schuld auf sich nehmen: взяти вину на себе. | die Schuld auf sich nehmen: взять вину на себя.
+Schaufel | лопата | лопата | jemanden auf die Schippe nehmen: кепкувати. | jemanden auf die Schippe nehmen: подшучивать.
+
+[doctor-2] Der Patient muss sich morgen einer Operation ___.
+> Завтра пацієнтові мають зробити операцію. | Завтра пациенту предстоит операция.
+unterziehen | піддатися, пройти | подвергнуться, пройти | sich einer Operation unterziehen: Dativ. | sich einer Operation unterziehen: Dativ.
+unterbrechen | перервати | прервать | Без sich і Dativ. | Без sich и Dativ.
+unterscheiden | відрізнятися | отличаться | sich unterscheiden von. | sich unterscheiden von.
+unterhalten | розмовляти | беседовать | sich unterhalten über oder mit. | sich unterhalten über oder mit.
+
+[doctor-3] Die Tabletten haben schon nach wenigen Minuten ___.
+> Таблетки подіяли вже за кілька хвилин. | Таблетки подействовали уже через несколько минут.
+gewirkt | подіяли | подействовали | wirken: без додатка. | wirken: без дополнения.
+bewirkt | спричинили | вызвали | Потрібен додаток: etwas bewirken. | Нужно дополнение: etwas bewirken.
+verwirrt | спантеличили | сбили с толку | Потрібен додаток: jemanden verwirren. | Нужно дополнение: jemanden verwirren.
+gewürzt | приправили | приправили | ~
+
+[doctor-4] Ich habe mich bei einem Kollegen mit der Grippe ___.
+> Я заразився грипом від колеги. | Я заразился гриппом от коллеги.
+angesteckt | заразився | заразился | sich anstecken bei jemandem mit etwas. | sich anstecken bei jemandem mit etwas.
+eingesteckt | поклав у кишеню | положил в карман | das Handy einstecken. | das Handy einstecken.
+abgesteckt | розмітив | разметил | Ziele abstecken: окреслити цілі. | Ziele abstecken: обозначить цели.
+zugesteckt | непомітно дав | незаметно сунул | jemandem Geld zustecken. | jemandem Geld zustecken.
+
+[doctor-5] Die Ärztin hat mir dringend vom Rauchen ___.
+> Лікарка наполегливо відрадила мене від куріння. | Врач настоятельно отговаривала меня от курения.
+abgeraten | відрадила | отсоветовала | jemandem abraten von + Dativ. | jemandem abraten von + Dativ.
+geraten | порадила | посоветовала | raten zu + Dativ, а не von. | raten zu + Dativ, а не von.
+beraten | проконсультувала | проконсультировала | jemanden beraten: Akkusativ, а тут mir. | jemanden beraten: Akkusativ, а здесь mir.
+verraten | видала | выдала | jemandem ein Geheimnis verraten. | jemandem ein Geheimnis verraten.
+
+[office-1] Nach dem Diebstahl wurde der Mitarbeiter fristlos ___.
+> Після крадіжки працівника негайно звільнили. | После кражи сотрудника немедленно уволили.
+entlassen | звільнили | уволили | Роботодавець звільняє працівника. | Работодатель увольняет сотрудника.
+erlassen | видали, пробачили | издали, простили | ein Gesetz erlassen. | ein Gesetz erlassen.
+verlassen | покинули | покинули | ~
+zugelassen | допустили | допустили | zugelassen zu: zur Prüfung. | zugelassen zu: zur Prüfung.
+
+[office-2] Wir wollen den Vertrag bis Freitag unter ___ und Fach bringen.
+> Ми хочемо остаточно укласти договір до п'ятниці. | Мы хотим окончательно заключить договор до пятницы.
+Dach | дах | крыша | unter Dach und Fach: остаточно вирішено. | unter Dach und Fach: окончательно решено.
+Tisch | стіл | стол | unter den Tisch fallen: залишитися без уваги. | unter den Tisch fallen: остаться без внимания.
+Druck | тиск | давление | unter Druck setzen: тиснути. | unter Druck setzen: давить.
+Deckel | кришка | крышка | eins auf den Deckel bekommen: дістати на горіхи. | eins auf den Deckel bekommen: получить нагоняй.
+
+[office-3] Sie hat ihre Unterlagen fristgerecht beim Amt ___.
+> Вона вчасно подала документи до установи. | Она вовремя подала документы в ведомство.
+eingereicht | подала | подала | Unterlagen einreichen. | Unterlagen einreichen.
+ausgereicht | вистачила | хватила | Без прямого додатка. | Без прямого дополнения.
+erreicht | досягла | достигла | ein Ziel erreichen. | ein Ziel erreichen.
+bereichert | збагатила | обогатила | sich bereichern an etwas. | sich bereichern an etwas.
+
+[office-4] Eine Gehaltserhöhung steht derzeit nicht ___ Debatte.
+> Підвищення зарплати наразі не обговорюється. | Повышение зарплаты пока не обсуждается.
+zur | на, до | на, к | zur Debatte stehen. | zur Debatte stehen.
+in | в | в | in Frage kommen, але zur Debatte stehen. | in Frage kommen, но zur Debatte stehen.
+auf | на | на | auf der Tagesordnung stehen, з артиклем. | auf der Tagesordnung stehen, с артиклем.
+unter | під | под | unter Druck stehen. | unter Druck stehen.
+
+[office-5] Mit seinen ständigen Fragen geht er mir auf die ___.
+> Своїми постійними питаннями він діє мені на нерви. | Своими постоянными вопросами он действует мне на нервы.
+Nerven | нерви | нервы | jemandem auf die Nerven gehen. | jemandem auf die Nerven gehen.
+Nieren | нирки | почки | Інший прийменник: an die Nieren gehen, тяжко зачепити. | Другой предлог: an die Nieren gehen, тяжело задеть.
+Narben | шрами | шрамы | ~
+Noten | оцінки, ноти | оценки, ноты | ~
+
+[airport-1] Der Zoll hat die geschmuggelten Zigaretten ___.
+> Митниця конфіскувала контрабандні цигарки. | Таможня конфисковала контрабандные сигареты.
+beschlagnahmt | конфіскувала | конфисковала | Про речі: робить держава. | О вещах: делает государство.
+beschuldigt | звинуватила | обвинила | Людину, а не цигарки. | Человека, а не сигареты.
+benachrichtigt | повідомила | уведомила | Людину, а не цигарки. | Человека, а не сигареты.
+beschimpft | облаяла | обругала | Людину, а не цигарки. | Человека, а не сигареты.
+
+[airport-2] Für diese Reise ist ein Visum ___.
+> Для цієї подорожі потрібна віза. | Для этой поездки необходима виза.
+erforderlich | необхідний | необходимый | erforderlich für = nötig. | erforderlich für = nötig.
+förderlich | сприятливий | способствующий | Потрібен Dativ: der Gesundheit förderlich. | Нужен Dativ: der Gesundheit förderlich.
+erfinderisch | винахідливий | изобретательный | Not macht erfinderisch. | Not macht erfinderisch.
+erfolgreich | успішний | успешный | Про людину або проєкт. | О человеке или проекте.
+
+[airport-3] Alle Passagiere werden ___, sich zum Ausgang B7 zu begeben.
+> Усіх пасажирів просять пройти до виходу B7. | Всех пассажиров просят пройти к выходу B7.
+gebeten | просять | просят | Від bitten. | От bitten.
+geboten | пропонують, велять | предлагают, велят | Від bieten. | От bieten.
+gebetet | моляться | молятся | Від beten. | От beten.
+gebettelt | жебракують | попрошайничают | Від betteln. | От betteln.
+
+[airport-4] Wegen des Nebels wurde unsere Maschine nach Köln ___.
+> Через туман наш літак перенаправили до Кельна. | Из-за тумана наш самолёт перенаправили в Кёльн.
+umgeleitet | перенаправили | перенаправили | um-: іншим шляхом. | um-: другим путём.
+eingeleitet | розпочали | начали | ein Verfahren einleiten. | ein Verfahren einleiten.
+abgeleitet | вивели, відвели | вывели, отвели | Про воду або слово. | О воде или слове.
+verleitet | підбили, спокусили | подбили, соблазнили | jemanden verleiten zu. | jemanden verleiten zu.
+
+[airport-5] Bei den Turbulenzen ist mir richtig ___ geworden.
+> Від турбулентності мені стало зовсім зле. | От турбулентности мне стало совсем дурно.
+übel | зле, нудотно | дурно, тошнит | mir wird übel = mir wird schlecht. | mir wird übel = mir wird schlecht.
+üblich | звично, заведено | обычно, принято | ~
+überlegen | що переважає | превосходящий | ~
+übermütig | розпустований, зухвалий | расшалившийся, дерзкий | Про людину: ich bin übermütig. | О человеке: ich bin übermütig.
+
+[shop-1] Der kleine Laden an der Ecke macht zum Jahresende ___.
+> Маленька крамниця на розі наприкінці року зачиняється назавжди. | Маленький магазин на углу в конце года закрывается навсегда.
+dicht | щільно, тут: зачиняється | плотно, здесь: закрывается | dichtmachen: закритися назавжди. | dichtmachen: закрыться навсегда.
+dick | товстий | толстый | Schokolade macht dick. | Schokolade macht dick.
+knapp | у обріз | в обрез | knapp werden: закінчуватися. | knapp werden: заканчиваться.
+deutlich | чітко | чётко | etwas deutlich machen: пояснити. | etwas deutlich machen: пояснить.
+
+[shop-2] Das Kleid steht dir ___ gut!
+> Сукня тобі надзвичайно пасує! | Платье тебе чрезвычайно идёт!
+ausgesprochen | надзвичайно | чрезвычайно | Тут підсилює: ausgesprochen gut. | Здесь усиливает: ausgesprochen gut.
+versprochen | обіцяний | обещанный | Від versprechen. | От versprechen.
+besprochen | обговорений | обсуждённый | Від besprechen. | От besprechen.
+angesprochen | згаданий, той, до кого заговорили | затронутый, тот, с кем заговорили | Від ansprechen. | От ansprechen.
+
+[shop-3] Pass auf, dass dich der Händler nicht übers ___ haut!
+> Дивись, щоб продавець тебе не обдурив! | Смотри, чтобы продавец тебя не обманул!
+Ohr | вухо | ухо | jemanden übers Ohr hauen: обдурити. | jemanden übers Ohr hauen: обмануть.
+Auge | око | глаз | ein Auge zudrücken: заплющити очі на щось. | ein Auge zudrücken: закрыть на что-то глаза.
+Bein | нога | нога | jemandem ein Bein stellen: підставити ніжку. | jemandem ein Bein stellen: подставить подножку.
+Haar | волосся | волосы | um ein Haar: ледь не. | um ein Haar: чуть не.
+
+[shop-4] An der Kasse ist mir ___, dass der Preis nicht stimmt.
+> На касі я помітив, що ціна неправильна. | На кассе я заметил, что цена неправильная.
+aufgefallen | впало в око | бросилось в глаза | mir fällt etwas auf: я помічаю. | mir fällt etwas auf: я замечаю.
+ausgefallen | випало, не відбулося | выпало, не состоялось | Про урок або волосся. | Об уроке или волосах.
+durchgefallen | провалено | провалено | durch die Prüfung fallen. | durch die Prüfung fallen.
+hingefallen | упало на землю | упало на землю | Про людину, яка спіткнулася. | О человеке, который споткнулся.
+
+[shop-5] Die Garantie ___ nur für Neugeräte.
+> Гарантія діє лише на нові прилади. | Гарантия действует только на новые приборы.
+gilt | діє | действует | Від gelten: gelten für. | От gelten: gelten für.
+gleicht | схожа | похожа | gleichen + Dativ. | gleichen + Dativ.
+gelingt | вдається | удаётся | gelingen + Dativ. | gelingen + Dativ.
+gönnt | зичить, дозволяє | не жалеет, позволяет | sich etwas gönnen: потішити себе. | sich etwas gönnen: побаловать себя.
+
+[school-1] Er hatte kaum gelernt und ist prompt durch die Prüfung ___.
+> Він майже не вчив і, звісно ж, провалив іспит. | Он почти не учил и, конечно же, провалил экзамен.
+gefallen | провалився, упав | провалился, упал | durch eine Prüfung fallen. | durch eine Prüfung fallen.
+gescheitert | зазнав невдачі | потерпел неудачу | Інший прийменник: an der Prüfung scheitern. | Другой предлог: an der Prüfung scheitern.
+gestoßen | наштовхнувся | наткнулся | auf etwas stoßen: натрапити. | auf etwas stoßen: наткнуться.
+gesunken | потонув, знизився | утонул, снизился | Про корабель або ціни. | О корабле или ценах.
+
+[school-2] Bis Montag müssen wir das Gedicht ___ lernen.
+> До понеділка ми маємо вивчити вірш напам'ять. | К понедельнику мы должны выучить стихотворение наизусть.
+auswendig | напам'ять | наизусть | auswendig lernen. | auswendig lernen.
+aufwendig | затратний, складний | затратный, трудоёмкий | Про ремонт або проєкт. | О ремонте или проекте.
+notwendig | необхідний | необходимый | Це прикметник: es ist notwendig. | Это прилагательное: es ist notwendig.
+wendig | спритний, маневрений | ловкий, манёвренный | Про авто або людину. | О машине или человеке.
+
+[school-3] Wie heißt das noch? Das Wort liegt mir auf der ___.
+> Як же це називається? Слово крутиться на язиці. | Как же это называется? Слово вертится на языке.
+Zunge | язик | язык | etwas liegt mir auf der Zunge. | etwas liegt mir auf der Zunge.
+Zange | кліщі, обценьки | клещи, щипцы | jemanden in die Zange nehmen: тиснути на когось. | jemanden in die Zange nehmen: давить на кого-то.
+Lunge | легеня | лёгкое | ~
+Stirn | чоло | лоб | jemandem die Stirn bieten: дати відсіч. | jemandem die Stirn bieten: дать отпор.
+
+[school-4] Seine Erklärung war kaum ___, niemand ist ihr gefolgt.
+> Його пояснення було малозрозумілим, ніхто не встежив за думкою. | Его объяснение было малопонятным, никто не уследил за мыслью.
+nachvollziehbar | зрозумілий, логічний | понятный, логичный | Можна простежити думку. | Можно проследить мысль.
+nachhaltig | сталий, екологічний | устойчивый, экологичный | Про розвиток або вплив. | О развитии или влиянии.
+nachsichtig | поблажливий | снисходительный | Про людину. | О человеке.
+nachtragend | злопам'ятний | злопамятный | Про людину. | О человеке.
+
+[school-5] Du solltest dir die Mühe ___, den Text noch einmal zu lesen.
+> Тобі варто завдати собі клопоту й прочитати текст ще раз. | Тебе стоит потрудиться и прочитать текст ещё раз.
+machen | робити | делать | sich die Mühe machen, з артиклем. | sich die Mühe machen, с артиклем.
+geben | давати | давать | Без артикля: sich Mühe geben. | Без артикля: sich Mühe geben.
+nehmen | брати | брать | sich Zeit nehmen, але die Mühe machen. | sich Zeit nehmen, но die Mühe machen.
+tun | робити | делать | Mühe поєднується лише з machen та geben. | Mühe сочетается только с machen и geben.
+
+[car-1] Der Autofahrer hat der Radfahrerin die Vorfahrt ___.
+> Водій не пропустив велосипедистку, яка мала перевагу. | Водитель не уступил дорогу велосипедистке, у которой было преимущество.
+genommen | забрав | отнял | die Vorfahrt nehmen: не пропустити. | die Vorfahrt nehmen: не уступить дорогу.
+benommen | поводився, запаморочений | вёл себя, оглушённый | Від sich benehmen. | От sich benehmen.
+vernommen | допитав, почув | допросил, услышал | einen Zeugen vernehmen. | einen Zeugen vernehmen.
+unternommen | зробив, здійснив | предпринял | einen Ausflug unternehmen. | einen Ausflug unternehmen.
+
+[car-2] Bei dem Unfall ist zum Glück niemand ums ___ gekommen.
+> У тій аварії, на щастя, ніхто не загинув. | В той аварии, к счастью, никто не погиб.
+Leben | життя | жизнь | ums Leben kommen: загинути. | ums Leben kommen: погибнуть.
+Ende | кінець | конец | zu Ende gehen: закінчуватися. | zu Ende gehen: заканчиваться.
+Herz | серце | сердце | etwas nicht übers Herz bringen: не наважитися. | etwas nicht übers Herz bringen: не решиться.
+Blut | кров | кровь | ruhig Blut bewahren: зберігати спокій. | ruhig Blut bewahren: сохранять спокойствие.
+
+[car-3] Auf der vereisten Straße ließ sich der Wagen kaum noch ___.
+> На обледенілій дорозі автомобілем майже неможливо було кермувати. | На обледенелой дороге машиной почти невозможно было управлять.
+lenken | кермувати | управлять рулём | Від lenken: Lenkrad. | От lenken: Lenkrad.
+ablenken | відволікти | отвлечь | Про людину: sich ablenken lassen. | О человеке: sich ablenken lassen.
+senken | знизити | снизить | Про ціни або голос. | О ценах или голосе.
+einschränken | обмежити | ограничить | Про права або витрати. | О правах или расходах.
+
+[car-4] Nach dem Zusammenstoß hat er Fahrerflucht ___.
+> Після зіткнення він утік із місця ДТП. | После столкновения он скрылся с места ДТП.
+begangen | скоїв | совершил | Про злочин або помилку: begehen. | О преступлении или ошибке: begehen.
+getan | зробив | сделал | Злочин не «роблять»: ein Verbrechen begehen. | Преступление не «делают»: ein Verbrechen begehen.
+entgangen | уникнув, пройшов повз | избежал, ускользнул | Dativ: einer Strafe entgehen. | Dativ: einer Strafe entgehen.
+vergangen | минув | прошёл | Про час. | О времени.
+
+[car-5] Die Reparatur lohnt sich nicht, das Auto hat nur noch ___.
+> Ремонт не має сенсу, машина варта хіба що ціни брухту. | Ремонт не имеет смысла, машина стоит разве что цены металлолома.
+Schrottwert | вартість брухту | цена металлолома | Schrott: металобрухт. | Schrott: металлолом.
+Nährwert | поживна цінність | пищевая ценность | Про їжу. | О еде.
+Stellenwert | значення, місце | значение, место | einen hohen Stellenwert haben. | einen hohen Stellenwert haben.
+Grenzwert | гранично допустиме значення | предельно допустимое значение | Про шум або викиди. | О шуме или выбросах.
+
+[house-1] Der Vermieter hat uns eine Frist von drei Monaten ___.
+> Орендодавець дав нам термін три місяці. | Арендодатель дал нам срок три месяца.
+gesetzt | поставив, визначив | поставил, назначил | jemandem eine Frist setzen. | jemandem eine Frist setzen.
+besetzt | зайняв | занял | Про місце або лінію. | О месте или линии.
+versetzt | перевів, підвів | перевёл, подвёл | jemanden versetzen: не прийти на зустріч. | jemanden versetzen: не прийти на встречу.
+gesessen | сидів | сидел | Від sitzen, а не setzen. | От sitzen, а не setzen.
+
+[house-2] Die Wohnung befindet sich in einem tadellosen ___.
+> Квартира в бездоганному стані. | Квартира в безупречном состоянии.
+Zustand | стан | состояние | in gutem Zustand sein. | in gutem Zustand sein.
+Umstand | обставина | обстоятельство | unter Umständen: за певних обставин. | unter Umständen: при определённых обстоятельствах.
+Abstand | відстань | расстояние | Abstand halten. | Abstand halten.
+Aufstand | повстання | восстание | ~
+
+[house-3] Mit unseren Nachbarn kommen wir sehr gut ___.
+> Ми дуже добре ладнаємо із сусідами. | Мы очень хорошо ладим с соседями.
+aus | тут: ладнаємо | здесь: ладим | auskommen mit: ладнати. | auskommen mit: ладить.
+an | на, до | на, к | gut ankommen bei: подобатися комусь. | gut ankommen bei: нравиться кому-то.
+um | навколо | вокруг | umkommen: загинути. | umkommen: погибнуть.
+auf | на | на | aufkommen für: оплачувати. | aufkommen für: оплачивать.
+
+[house-4] Das alte Haus wurde von Grund ___ renoviert.
+> Старий будинок повністю відремонтували. | Старый дом полностью отремонтировали.
+auf | на | на | von Grund auf: повністю, від основи. | von Grund auf: полностью, с основания.
+ab | від | от | von Anfang an, але von Grund auf. | von Anfang an, но von Grund auf.
+an | на, до | на, к | von Anfang an: від самого початку. | von Anfang an: с самого начала.
+ein | в, один | в, один | ~
+
+[house-5] Die Mieten haben sich in zehn Jahren fast ___.
+> За десять років орендна плата зросла майже вдвічі. | За десять лет арендная плата выросла почти вдвое.
+verdoppelt | подвоїлися | удвоились | doppelt: подвійний. | doppelt: двойной.
+verzweifelt | зневірені, у відчаї | отчаявшиеся, в отчаянии | В них zwei, але йдеться про відчай орендарів. | Внутри zwei, но речь об отчаянии жильцов.
+verdünnt | розбавлені | разбавлены | Про рідину. | О жидкости.
+vereinfacht | спрощені | упрощены | Про правила або процес. | О правилах или процессе.
+
+[garden-1] Der Nachbar hat mir seinen Rasenmäher zur ___ gestellt.
+> Сусід надав мені свою газонокосарку. | Сосед предоставил мне свою газонокосилку.
+Verfügung | розпорядження | распоряжение | zur Verfügung stellen: надати. | zur Verfügung stellen: предоставить.
+Verführung | спокуса | соблазн | Від verführen. | От verführen.
+Verfolgung | переслідування | преследование | die Verfolgung aufnehmen. | die Verfolgung aufnehmen.
+Verhandlung | переговори, слухання | переговоры, слушание | ~
+
+[garden-2] Der späte Frost hat den Pflanzen stark ___.
+> Пізній мороз дуже нашкодив рослинам. | Поздний мороз сильно повредил растениям.
+zugesetzt | дошкулив, нашкодив | сильно навредил | jemandem zusetzen: Dativ. | jemandem zusetzen: Dativ.
+ausgesetzt | піддав | подверг | Навпаки: die Pflanzen dem Frost aussetzen. | Наоборот: die Pflanzen dem Frost aussetzen.
+eingesetzt | застосував | применил | Akkusativ: Mittel einsetzen. | Akkusativ: Mittel einsetzen.
+durchgesetzt | домігся свого | добился своего | sich durchsetzen gegen. | sich durchsetzen gegen.
+
+[garden-3] Die Schnecken haben sich über unseren Salat ___.
+> Слимаки накинулися на наш салат. | Слизни набросились на наш салат.
+hergemacht | накинулися | набросились | sich hermachen über + Akkusativ. | sich hermachen über + Akkusativ.
+nachgemacht | скопіювали | скопировали | etwas nachmachen. | etwas nachmachen.
+vorgemacht | показали, обдурили | показали, обманули | sich etwas vormachen: обманювати себе. | sich etwas vormachen: обманывать себя.
+ausgemacht | вимкнули, домовилися | выключили, договорились | einen Termin ausmachen. | einen Termin ausmachen.
+
+[garden-4] Obwohl wir ständig jäten, ___ überall Unkraut.
+> Хоч ми постійно полемо, бур'ян буяє всюди. | Хотя мы постоянно полем, сорняки буйно растут повсюду.
+wuchert | буяє, розростається | буйно разрастается | Рости неконтрольовано. | Расти неконтролируемо.
+wundert | дивує | удивляет | Потрібен додаток: mich wundert. | Нужно дополнение: mich wundert.
+wildert | браконьєрствує | браконьерствует | Wild: дичина. | Wild: дичь.
+wurmt | гризе, дратує | гложет, досаждает | Потрібен додаток: das wurmt mich. | Нужно дополнение: das wurmt mich.
+
+[garden-5] Siehst du das denn nicht? Du hast wohl Tomaten auf den ___!
+> Невже ти цього не бачиш? Тобі що, повилазило? | Неужели ты этого не видишь? Ты что, ослеп?
+Augen | очі | глаза | Tomaten auf den Augen haben: не бачити очевидного. | Tomaten auf den Augen haben: не видеть очевидного.
+Ohren | вуха | уши | Про того, хто не чує: Bohnen in den Ohren. | О том, кто не слышит: Bohnen in den Ohren.
+Zähnen | зуби | зубы | Haare auf den Zähnen haben: бути гострим на язик. | Haare auf den Zähnen haben: быть острым на язык.
+Schultern | плечі | плечи | ~
+
+[party-1] Seine Witze sind bei den Gästen überhaupt nicht gut ___.
+> Його жарти зовсім не сподобалися гостям. | Его шутки совсем не понравились гостям.
+angekommen | прибули, тут: сподобалися | прибыли, здесь: понравились | gut ankommen bei + Dativ. | gut ankommen bei + Dativ.
+ausgekommen | ладнали, обійшлися | ладили, обошлись | auskommen mit. | auskommen mit.
+entkommen | утекли | сбежали | entkommen + Dativ, без bei. | entkommen + Dativ, без bei.
+verkommen | занепали | пришли в упадок | ~
+
+[party-2] Auf der Feier hat er sich völlig daneben ___.
+> На святі він поводився геть неприйнятно. | На празднике он вёл себя совершенно неприлично.
+benommen | поводився | вёл себя | sich danebenbenehmen: негідно поводитися. | sich danebenbenehmen: недостойно вести себя.
+übernommen | узяв на себе, перепрацював | взял на себя, надорвался | sich übernehmen: переоцінити сили. | sich übernehmen: переоценить силы.
+vorgenommen | запланував | запланировал | sich etwas vornehmen. | sich etwas vornehmen.
+zugenommen | погладшав, зріс | поправился, вырос | Без sich. | Без sich.
+
+[party-3] Lasst uns auf das Brautpaar ___!
+> Вип'ємо за молодят! | Выпьем за молодожёнов!
+anstoßen | цокнутися, випити | чокнуться, выпить | anstoßen auf + Akkusativ. | anstoßen auf + Akkusativ.
+verstoßen | порушити, відцуратися | нарушить, отречься | verstoßen gegen eine Regel. | verstoßen gegen eine Regel.
+abstoßen | відштовхнути | оттолкнуть | Потрібен додаток. | Нужно дополнение.
+zustoßen | трапитися (про біду) | случиться (о беде) | Ihm ist etwas zugestoßen. | Ihm ist etwas zugestoßen.
+
+[party-4] Sie steht gern im ___ der Aufmerksamkeit.
+> Вона любить бути в центрі уваги. | Она любит быть в центре внимания.
+Mittelpunkt | центр | центр | im Mittelpunkt stehen. | im Mittelpunkt stehen.
+Standpunkt | точка зору | точка зрения | einen Standpunkt vertreten. | einen Standpunkt vertreten.
+Zeitpunkt | момент часу | момент времени | zu diesem Zeitpunkt. | zu diesem Zeitpunkt.
+Treffpunkt | місце зустрічі | место встречи | ~
+
+[party-5] Die Stimmung war ___, alle haben bis zum Morgen getanzt.
+> Настрій був нестримно веселий, усі танцювали до ранку. | Настроение было безудержно весёлым, все танцевали до утра.
+ausgelassen | нестримно веселий | безудержно весёлый | Також «пропущений»: eine Zeile auslassen. | Также «пропущенный»: eine Zeile auslassen.
+zugelassen | допущений | допущенный | ~
+verlassen | покинутий | покинутый | Про місце: ein verlassenes Dorf. | О месте: ein verlassenes Dorf.
+nachlässig | недбалий | небрежный | Про роботу або одяг. | О работе или одежде.
+
+[post-1] Wichtige Dokumente schickt man am besten per ___.
+> Важливі документи найкраще надсилати рекомендованим листом. | Важные документы лучше всего отправлять заказным письмом.
+Einschreiben | рекомендований лист | заказное письмо | Із підтвердженням отримання. | С подтверждением получения.
+Anschreiben | супровідний лист | сопроводительное письмо | Частина заявки на роботу. | Часть заявки на работу.
+Rundschreiben | циркуляр, розсилка | циркуляр, рассылка | Один текст для багатьох. | Один текст для многих.
+Ausschreibung | конкурс, тендер | конкурс, тендер | ~
+
+[post-2] Zu den Vorwürfen möchte ich wie folgt ___ nehmen.
+> Щодо закидів я хотів би висловитися так. | По поводу упрёков я хотел бы высказаться следующим образом.
+Stellung | позиція | позиция | Stellung nehmen zu + Dativ. | Stellung nehmen zu + Dativ.
+Stelle | місце, посада | место, должность | an Ihrer Stelle: на вашому місці. | an Ihrer Stelle: на вашем месте.
+Haltung | постава, ставлення | осанка, отношение | eine Haltung einnehmen. | eine Haltung einnehmen.
+Bestellung | замовлення | заказ | eine Bestellung aufnehmen. | eine Bestellung aufnehmen.
+
+[post-3] Ich beziehe mich ___ Ihr Schreiben vom 3. Mai.
+> Я посилаюся на ваш лист від 3 травня. | Я ссылаюсь на ваше письмо от 3 мая.
+auf | на | на | sich beziehen auf + Akkusativ. | sich beziehen auf + Akkusativ.
+an | на, до | на, к | sich wenden an. | sich wenden an.
+über | про, над | о, над | sich beschweren über. | sich beschweren über.
+gegen | проти | против | sich wehren gegen. | sich wehren gegen.
+
+[post-4] Die bestellte Ware ist immer noch nicht ___.
+> Замовлений товар досі не надійшов. | Заказанный товар до сих пор не поступил.
+eingetroffen | прибув | прибыл | eintreffen = ankommen. | eintreffen = ankommen.
+zugetroffen | відповідав дійсності | соответствовал действительности | Про твердження. | Об утверждении.
+übertroffen | перевершений | превзойдён | Erwartungen übertreffen. | Erwartungen übertreffen.
+aufgetreten | виступив, виник | выступил, возник | Про артиста або проблему. | Об артисте или проблеме.
+
+[post-5] Der Brief kam zurück, weil er nicht ausreichend ___ war.
+> Лист повернувся, бо на ньому не вистачало марок. | Письмо вернулось, потому что на нём не хватало марок.
+frankiert | з оплаченою марками пересилкою | с оплаченной марками пересылкой | frankieren: наклеїти марки. | frankieren: наклеить марки.
+frisiert | зачесаний | причёсан | ~
+frittiert | смажений у фритюрі | жаренный во фритюре | ~
+frustriert | розчарований | расстроен | Це вже про відправника. | Это уже об отправителе.
+
+[money-1] Wer ständig neue Autos kauft, lebt schnell über seine ___.
+> Хто постійно купує нові авто, швидко починає жити не за статками. | Кто постоянно покупает новые машины, быстро начинает жить не по средствам.
+Verhältnisse | статки, умови | средства, условия | über seine Verhältnisse leben. | über seine Verhältnisse leben.
+Verhältnismäßigkeit | домірність | соразмерность | Юридичний термін. | Юридический термин.
+Verzeichnisse | переліки, каталоги | списки, каталоги | ~
+Geheimnisse | таємниці | тайны | ~
+
+[money-2] Für die Wohnung mussten wir einen Kredit ___.
+> Для квартири нам довелося взяти кредит. | Для квартиры нам пришлось взять кредит.
+aufnehmen | взяти | взять | einen Kredit aufnehmen. | einen Kredit aufnehmen.
+abnehmen | схуднути, зняти | похудеть, снять | ~
+zunehmen | погладшати, зрости | поправиться, вырасти | Без прямого додатка. | Без прямого дополнения.
+vernehmen | допитати, почути | допросить, услышать | Zeugen vernehmen. | Zeugen vernehmen.
+
+[money-3] Die Kosten ___ sich auf über tausend Euro.
+> Витрати становлять понад тисячу євро. | Расходы составляют более тысячи евро.
+belaufen | становлять | составляют | sich belaufen auf + Akkusativ. | sich belaufen auf + Akkusativ.
+betragen | становлять | составляют | Без sich auf: Die Kosten betragen tausend Euro. | Без sich auf: Die Kosten betragen tausend Euro.
+verlaufen | проходять, губляться | проходят, теряются | sich verlaufen: заблукати. | sich verlaufen: заблудиться.
+verlassen | покидають | покидают | sich verlassen auf: покладатися на когось. | sich verlassen auf: полагаться на кого-то.
+
+[money-4] Diese Uhr hat ein ___ gekostet.
+> Цей годинник коштував цілий статок. | Эти часы стоили целое состояние.
+Vermögen | статок | состояние | ein Vermögen kosten: дуже дорого. | ein Vermögen kosten: очень дорого.
+Verfahren | процедура, процес | процедура, процесс | ~
+Versprechen | обіцянка | обещание | ein Versprechen halten. | ein Versprechen halten.
+Vertrauen | довіра | доверие | Vertrauen haben zu. | Vertrauen haben zu.
+
+[money-5] Wir müssen sparen, daran führt kein ___ vorbei.
+> Нам треба економити, цього не уникнути. | Нам нужно экономить, этого не избежать.
+Weg | шлях | путь | daran führt kein Weg vorbei: це неминуче. | daran führt kein Weg vorbei: это неизбежно.
+Gang | хід, коридор | ход, коридор | in Gang kommen: зрушити з місця. | in Gang kommen: сдвинуться с места.
+Schritt | крок | шаг | Schritt halten mit: не відставати. | Schritt halten mit: не отставать.
+Zweck | мета, сенс | цель, смысл | Es hat keinen Zweck: немає сенсу. | Es hat keinen Zweck: нет смысла.

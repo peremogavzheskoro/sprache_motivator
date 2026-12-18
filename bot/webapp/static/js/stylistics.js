@@ -39,6 +39,10 @@ let lastWord = null;
 let busy = false;
 let answered = false;
 let pendingLevel = null;
+let idle = null;
+let saving = Promise.resolve();
+const rounds = {};
+const scripts = {};
 
 const t = (key, values = {}) => Object.entries(values).reduce((text, [k, v]) => text.replace(`{${k}}`, v), TEXTS[lang][key]);
 
@@ -49,12 +53,35 @@ function element(tag, className, text) {
     return node;
 }
 
+const ICONS = {
+    'arrow-left': 'M20 12H4m7-7l-7 7 7 7',
+    'check-circle': 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm-4 9.5l2.7 2.7L16 10',
+    eye: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+    translate: 'M3 6h11M8.5 3.5V6M12 6c-1 4.5-4.5 8-8.5 9.5M6 9c1.2 3 3.8 5.5 7 6.5M12.5 20.5l4.3-9.5 4.2 9.5M14 17.5h5.6',
+};
+
 function icon(name) {
-    return element('i', `ph ph-${name}`);
+    const node = element('span', 'icon');
+    node.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
+    return node;
+}
+
+// The endless scene loop makes the phone redraw the whole picture, so it rests while a card or a word is moving.
+function startIdle(item) {
+    if (calm) return;
+    idle = gsap.context(() => scenes()[item.scene].idle());
+}
+
+function pauseIdle(paused) {
+    idle?.data.forEach(animation => animation.paused?.(paused));
+}
+
+function scenes() {
+    return STYLISTICS_SCENES[session.level];
 }
 
 function showScreen(id) {
-    if (id !== 'play') gsap.killTweensOf('#scene *');
+    if (id !== 'play') stopScene();
     $$('.screen').forEach(screen => screen.classList.toggle('active', screen.id === id));
 }
 
@@ -67,16 +94,51 @@ async function api(path, options = {}) {
     return response.json();
 }
 
+function stopScene() {
+    gsap.killTweensOf('#scene *');
+    idle = null;
+}
+
+// Every level has its own pictures; a level's file is loaded once and then kept in the browser cache.
+function loadScenes(level) {
+    scripts[level] ??= new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = $('#app').dataset[level.toLowerCase()];
+        script.onload = resolve;
+        script.onerror = () => {
+            script.remove();
+            delete scripts[level];
+            reject(new Error(`${level}: scenes were not loaded`));
+        };
+        document.head.append(script);
+    });
+    return scripts[level];
+}
+
+// Fetch a round before the user asks for it, so that it opens at once.
+function prepareRound(level) {
+    rounds[level] ??= saving
+        .then(() => Promise.all([api(`/api/stylistics/session?level=${level}`), loadScenes(level)]))
+        .then(([data]) => data);
+    rounds[level].catch(() => { delete rounds[level]; });
+    return rounds[level];
+}
+
 async function loadSession(level) {
     pendingLevel = level;
     $('#loader').hidden = false;
     $('#load-error').hidden = $('#retry').hidden = true;
-    showScreen('loading');
+    const waiting = setTimeout(() => showScreen('loading'), 150);
     try {
-        session = await api(`/api/stylistics/session${level ? `?level=${level}` : ''}`);
+        const ready = level ? prepareRound(level) : saving.then(() => api('/api/stylistics/session'));
+        if (level) delete rounds[level];
+        session = await ready;
+        clearTimeout(waiting);
         lang = session.lang;
         return true;
     } catch (error) {
+        clearTimeout(waiting);
+        showScreen('loading');
         console.error('Stylistics session failed:', error);
         $('#loader').hidden = true;
         $('#load-error').textContent = t('failed');
@@ -104,6 +166,9 @@ async function openHome() {
         button.onclick = () => selectLevel(level);
         return button;
     }));
+    Object.keys(rounds).forEach(level => delete rounds[level]);
+    const first = session;
+    rounds[first.level] = loadScenes(first.level).then(() => first);
     selectLevel(session.level);
     showScreen('home');
 }
@@ -111,6 +176,7 @@ async function openHome() {
 function selectLevel(level) {
     session.level = level;
     $$('.level').forEach(button => button.setAttribute('aria-pressed', button.dataset.level === level));
+    prepareRound(level).catch(error => console.warn('Round is not ready yet:', error));
 }
 
 async function startRound(level) {
@@ -129,8 +195,8 @@ function renderCard(first) {
     placed = item.right.map(() => null);
     lastWord = null;
     answered = false;
-    gsap.killTweensOf('#scene *');
-    $('#scene').innerHTML = STYLISTICS_SCENES[item.scene].art;
+    stopScene();
+    $('#scene').innerHTML = scenes()[item.scene].art;
     $('#count').textContent = `${at + 1}/${items.length}`;
     $('#mode').textContent = session.level;
 
@@ -158,15 +224,14 @@ function renderCard(first) {
         button.onclick = () => place(button);
         return button;
     }));
-    gsap.set('#words, #hint', { clearProps: 'all' });
+    gsap.set('#words, #hint, #card .card-front', { clearProps: 'all' });
     $('#go').textContent = t('check');
     $('#go').disabled = true;
     renderBack(item);
 
     gsap.set('#card .card-inner', { rotationY: 0 });
-    if (!calm) STYLISTICS_SCENES[item.scene].idle();
-    gsap.fromTo('#card', { x: 0, y: first ? 100 : 16, scale: first ? 1 : .94, rotation: 0, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: calm ? 0 : .7, ease: 'back.out(1.6)' });
-    if (!calm) gsap.from('.word', { y: 60, rotation: () => rnd(-14, 14), opacity: 0, duration: .55, stagger: .06, delay: .25, ease: 'back.out(1.8)' });
+    gsap.fromTo('#card', { x: 0, y: first ? 100 : 16, scale: first ? 1 : .94, rotation: 0, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: calm ? 0 : .5, ease: 'back.out(1.4)', onComplete: () => startIdle(item) });
+    if (!calm) gsap.from('.word', { y: 50, rotation: () => rnd(-12, 12), opacity: 0, duration: .4, stagger: .04, delay: .1, ease: 'back.out(1.6)' });
 }
 
 function solvedSentence(item) {
@@ -179,6 +244,43 @@ function solvedSentence(item) {
     return line;
 }
 
+// Longest common subsequence: which letters of both words are the same.
+function sameLetters(a, b) {
+    const size = Array.from({ length: a.length + 1 }, () => Array(b.length + 1).fill(0));
+    for (let i = a.length - 1; i >= 0; i--) {
+        for (let j = b.length - 1; j >= 0; j--) {
+            size[i][j] = a[i] === b[j] ? size[i + 1][j + 1] + 1 : Math.max(size[i + 1][j], size[i][j + 1]);
+        }
+    }
+    const inA = new Set();
+    const inB = new Set();
+    for (let i = 0, j = 0; i < a.length && j < b.length;) {
+        if (a[i] === b[j]) { inA.add(i++); inB.add(j++); }
+        else if (size[i + 1][j] >= size[i][j + 1]) i++;
+        else j++;
+    }
+    return [inA, inB];
+}
+
+function markLetters(word, same) {
+    const node = element('b');
+    [...word].forEach((letter, i) => node.append(same.has(i) ? letter : element('mark', '', letter)));
+    return node;
+}
+
+// A lookalike is shown next to the right word with the different letters marked.
+function wordTitle(word, right) {
+    const twin = (right || [])
+        .map(other => [other, ...sameLetters(word, other)])
+        .sort((a, b) => b[1].size / b[0].length - a[1].size / a[0].length)[0];
+    const longest = twin ? Math.max(word.length, twin[0].length) : 0;
+    const oneLetter = longest > 2 && longest - twin[1].size === 1;
+    if (!oneLetter && (!twin || twin[1].size < 4 || twin[1].size / longest < .7)) return [element('b', '', word)];
+    const other = markLetters(twin[0], twin[2]);
+    other.className = 'twin';
+    return [markLetters(word, twin[1]), ' ≠ ', other];
+}
+
 function renderBack(item) {
     const title = element('div', 'back-title');
     title.append(icon('check-circle'), t('correct'));
@@ -188,7 +290,7 @@ function renderBack(item) {
     const isRight = ({ word }) => item.right.includes(word);
     [...item.words].sort((a, b) => isRight(b) - isRight(a)).forEach(entry => {
         const row = element('div', isRight(entry) ? 'yes' : '');
-        row.append(element('b', '', entry.word), ` · ${entry.translation}`);
+        row.append(...wordTitle(entry.word, isRight(entry) ? null : item.right), ` · ${entry.translation}`);
         if (entry.note) row.append(element('br'), entry.note);
         why.append(row);
     });
@@ -208,6 +310,7 @@ function place(button) {
     const to = slot.getBoundingClientRect();
     const landed = () => {
         flying.remove();
+        if (!$('.fly') && !answered) pauseIdle(false);
         slot.style.color = '';
         if (placed[i] !== button) return;
         slot.classList.add('full');
@@ -216,6 +319,7 @@ function place(button) {
     if (calm) {
         landed();
     } else {
+        pauseIdle(true);
         slot.style.color = 'transparent';
         flying.classList.add('fly');
         document.body.append(flying);
@@ -248,7 +352,7 @@ function takeBack(i) {
 
 function sparks(target) {
     const box = target.getBoundingClientRect();
-    for (let i = 0; i < 26; i++) {
+    for (let i = 0; i < 16; i++) {
         const dot = element('i', 'dot');
         const angle = rnd(0, 6.28);
         const distance = rnd(50, 150);
@@ -272,12 +376,15 @@ function check() {
     if (results[at] === undefined) {
         // Only the first attempt counts; a failed save must not interrupt the round.
         results[at] = correct;
-        api('/api/stylistics/answer', { method: 'POST', body: JSON.stringify({ id: item.id, words: placed.map(button => button.textContent) }) })
+        const answer = { id: item.id, words: placed.map(button => button.textContent) };
+        saving = saving.then(() => api('/api/stylistics/answer', { method: 'POST', body: JSON.stringify(answer) }))
             .catch(error => console.error('Stylistics answer was not saved:', error));
     }
     slots.forEach((slot, i) => slot.classList.add(ok[i] ? 'good' : 'bad'));
     tg.HapticFeedback?.notificationOccurred(correct ? 'success' : 'error');
-    const scene = STYLISTICS_SCENES[item.scene];
+    const scene = scenes()[item.scene];
+    if (!idle) startIdle(item);
+    pauseIdle(false);
     if (!correct) {
         if (!calm) gsap.fromTo(slots.filter((_, i) => !ok[i]), { x: -7 }, { x: 7, duration: .06, repeat: 7, yoyo: true, onComplete: () => gsap.set(slots, { x: 0 }) });
         playScene(scene.fail(), () => setTimeout(() => {
@@ -293,14 +400,19 @@ function check() {
         gsap.fromTo(slots, { scale: 1.3 }, { scale: 1, duration: .6, ease: 'elastic.out(1,.4)' });
     }
     playScene(scene.win(), () => {
-        gsap.to('#words, #hint', { height: 0, minHeight: 0, marginTop: -14, opacity: 0, duration: calm ? 0 : .5, delay: .35 });
-        gsap.to('#card .card-inner', {
-            rotationY: 180, duration: calm ? 0 : .8, delay: .35, ease: 'back.out(1.2)',
-            onComplete() {
+        pauseIdle(true);
+        // The card grows once, while it is edge-on: resizing it in every frame would redraw the picture each time.
+        const half = calm ? 0 : .28;
+        gsap.timeline({ delay: calm ? 0 : .25 })
+            .to('#words, #hint', { opacity: 0, duration: half })
+            .to('#card .card-inner', { rotationY: 90, duration: half, ease: 'power2.in' }, 0)
+            .set('#card .card-front', { visibility: 'hidden' })
+            .set('#words, #hint', { display: 'none' })
+            .to('#card .card-inner', { rotationY: 180, duration: half * 1.7, ease: 'back.out(1.4)' })
+            .add(() => {
                 busy = false;
                 $('#go').textContent = t(at + 1 < items.length ? 'next' : 'finish');
-            },
-        });
+            });
     });
 }
 
@@ -330,6 +442,7 @@ function showResult() {
         return row;
     }));
     showScreen('done');
+    prepareRound(session.level).catch(error => console.warn('Round is not ready yet:', error));
 }
 
 $('#start').onclick = () => startRound(session.level);
@@ -341,6 +454,7 @@ $('#hint').onclick = () => {
     const entry = items[at].words.find(({ word }) => word === lastWord);
     $('#hint').replaceChildren(icon('translate'), `${entry.word}: ${entry.translation}`);
 };
+$('#leave').append(icon('arrow-left'));
 $('#go').onclick = () => { if (!busy) (answered ? next : check)(); };
 
 openHome();

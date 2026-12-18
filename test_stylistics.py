@@ -18,7 +18,7 @@ from bot.services.stylistics_content import ITEMS, LEVELS
 from bot.webapp.server import create_webapp_routes
 
 USER_ID = 5
-SCENES_JS = Path("bot/webapp/static/js/stylistics_scenes.js")
+STATIC = Path("bot/webapp/static")
 
 
 def _items(level):
@@ -40,11 +40,11 @@ def test_content_is_complete():
 
 
 def test_levels_have_enough_sentences_and_use_every_scene():
-    exported = SCENES_JS.read_text(encoding="utf-8").split("window.STYLISTICS_SCENES = {")[1].split("}")[0]
-    scenes = {name.strip() for name in exported.split(",")}
     assert {level: len(_items(level)) for level in LEVELS} == {"A2": 80, "B1": 100, "B2": 120}
     for level in LEVELS:
-        assert {item["scene"] for item in _items(level)} == scenes
+        script = (STATIC / f"js/stylistics_scenes_{level.lower()}.js").read_text(encoding="utf-8")
+        exported = script.split(f"window.STYLISTICS_SCENES.{level} = {{")[1].split("}")[0]
+        assert {item["scene"] for item in _items(level)} == {name.strip() for name in exported.split(",")}
         assert len({item["text"] for item in _items(level)}) == len(_items(level))
 
 

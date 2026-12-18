@@ -83,3 +83,16 @@
 }
 
 .gap-unit { white-space: nowrap; }
+
+.icon { display: inline-flex; flex-shrink: 0; }
+.icon svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Different letters of two lookalikes */
+.why mark { background: none; color: #fb7185; text-decoration: underline; text-underline-offset: 3px; }
+.why .twin { color: rgba(255,255,255,.6); }
+.why .twin mark { color: #34d399; }
+
+/* Own layers: moving a card or a word does not redraw the rest of the screen */
+#card, .fly, .dot { will-change: transform; }
+.scene { contain: strict; }
+.words, .top { contain: layout; }

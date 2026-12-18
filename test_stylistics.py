@@ -211,3 +211,11 @@ def test_page_has_no_unfilled_placeholders(db):
         for url in re.findall(r'(?:src|href)="(/static/[^"]+)"', html):
             assert (await client.get(url)).status == 200, url
     _with_client(scenario)
+
+
+def test_renamed_button_keeps_working_on_old_keyboards():
+    from bot.utils.keyboards import get_main_menu_button_texts, get_stylistics_button_texts
+
+    expected = {"🪤 Слова-пастки", "🪤 Слова-ловушки", "✍️ Стилістика", "✍️ Стилистика"}
+    assert set(get_stylistics_button_texts()) == expected
+    assert expected <= set(get_main_menu_button_texts())

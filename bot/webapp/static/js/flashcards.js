@@ -218,7 +218,7 @@ Object.entries(EXTRA_TEXTS).forEach(([lang, values]) => {
 
 Object.assign(TEXTS.ru, {
     activeDeckLabel: 'Колода дня', todayInDeckLabel: 'Осталось сегодня',
-    todayDueLabel: 'Повторение', todayNewLabel: 'Новые', todayTotalLabel: 'Осталось карточек',
+    todayDueLabel: 'Повторение', todayNewLabel: 'Новые', todayTotalLabel: 'Осталось',
     dueHint: 'Повторение отдельных карточек из прошлых колод.',
     dailyLimits: 'До 15 разных слов в день: сначала недоученные, затем до 5 повторений и до 10 новых. Колода меняется каждый день.',
     phasedLimits: 'Сначала вся колода дня, затем до 30 слов на повторение по желанию. Можно остановиться в любой момент.',
@@ -238,7 +238,7 @@ Object.assign(TEXTS.ru, {
 });
 Object.assign(TEXTS.uk, {
     activeDeckLabel: 'Колода дня', todayInDeckLabel: 'Залишилось сьогодні',
-    todayDueLabel: 'Повторення', todayNewLabel: 'Нові', todayTotalLabel: 'Залишилось карток',
+    todayDueLabel: 'Повторення', todayNewLabel: 'Нові', todayTotalLabel: 'Залишилось',
     dueHint: 'Повторення окремих карток із попередніх колод.',
     dailyLimits: 'До 15 різних слів на день: спочатку недовивчені, потім до 5 повторень і до 10 нових. Колода змінюється щодня.',
     phasedLimits: 'Спочатку вся колода дня, потім до 30 слів на повторення за бажанням. Можна зупинитися будь-коли.',

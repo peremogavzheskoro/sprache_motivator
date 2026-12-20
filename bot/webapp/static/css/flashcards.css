@@ -355,7 +355,7 @@ button {
 
 .dashboard-stats {
     display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.2fr) minmax(0, 0.9fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 10px;
     align-items: stretch;
 }
@@ -378,7 +378,7 @@ button {
 .dashboard-label {
     font-size: 12px;
     text-transform: uppercase;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.04em;
     opacity: 0.8;
     line-height: 1.2;
     text-align: center;
@@ -396,7 +396,7 @@ button {
 
 @media (max-width: 420px) {
     .dashboard-stats {
-        grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.24fr) minmax(0, 0.88fr);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 8px;
     }
 
@@ -407,7 +407,18 @@ button {
 
     .dashboard-label {
         font-size: 11px;
-        letter-spacing: 0.06em;
+        letter-spacing: 0.03em;
+    }
+
+    @media (max-width: 370px) {
+        .dashboard-stat {
+            padding: 12px 6px;
+        }
+
+        .dashboard-label {
+            font-size: 10px;
+            letter-spacing: 0.01em;
+        }
     }
 
     .dashboard-value {

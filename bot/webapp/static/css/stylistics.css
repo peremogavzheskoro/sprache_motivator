@@ -21,7 +21,10 @@
 /* Card */
 #play { gap: 14px; }
 .top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
-.top .mode { justify-self: end; font: 600 13px var(--font-heading); color: rgba(255,255,255,.6); }
+.top-end { justify-self: end; display: flex; align-items: center; gap: 6px; }
+.sound { width: 40px; height: 40px; margin-right: -8px; display: flex; align-items: center; justify-content: center; background: none; border: 0; padding: 0; color: rgba(255,255,255,.8); font-size: 19px; }
+.sound[aria-pressed="false"] { color: rgba(255,255,255,.4); }
+.top .mode { font: 600 13px var(--font-heading); color: rgba(255,255,255,.6); }
 .stage { flex: 1; min-height: 0; position: relative; perspective: 1500px; margin-bottom: 14px; }
 .stage .card-stack-bg { max-width: none; max-height: none; inset: 0; background: #171a19; }
 #card { position: absolute; inset: 0; z-index: 10; transform-style: preserve-3d; }

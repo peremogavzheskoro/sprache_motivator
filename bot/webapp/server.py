@@ -281,6 +281,7 @@ async def serve_stylistics_app(request: web.Request) -> web.Response:
             "__STYLISTICS_A2_VERSION__": get_asset_version(STATIC_DIR / "js" / "stylistics_scenes_a2.js"),
             "__STYLISTICS_B1_VERSION__": get_asset_version(STATIC_DIR / "js" / "stylistics_scenes_b1.js"),
             "__STYLISTICS_B2_VERSION__": get_asset_version(STATIC_DIR / "js" / "stylistics_scenes_b2.js"),
+            "__STYLISTICS_SOUND_VERSION__": get_asset_version(STATIC_DIR / "js" / "stylistics_sound.js"),
             "__STYLISTICS_JS_VERSION__": get_asset_version(STATIC_DIR / "js" / "stylistics.js"),
         },
     )

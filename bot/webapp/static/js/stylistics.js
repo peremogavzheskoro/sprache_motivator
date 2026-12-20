@@ -12,14 +12,14 @@ const TEXTS = {
         A2: 'Щоденні фрази', B1: 'Префікси й керування', B2: 'Тонкі відмінності та сталі вислови',
         start: 'Почати', check: 'Перевірити', next: 'Далі', finish: 'Результат', correct: 'Саме так!',
         show: '{word}: показати переклад', score: 'правильно з першої спроби', again: 'Ще раунд', levels: 'Обрати рівень',
-        back: 'Назад', slot: 'Пропуск {n}', failed: 'Не вдалося завантажити речення. Перевірте інтернет і спробуйте ще раз.', retry: 'Спробувати ще раз',
+        back: 'Назад', sound: 'Звук', slot: 'Пропуск {n}', failed: 'Не вдалося завантажити речення. Перевірте інтернет і спробуйте ще раз.', retry: 'Спробувати ще раз',
     },
     ru: {
         title: 'Слова-ловушки', intro: 'Выберите слова, которые действительно подходят к предложению. Остальные только похожи: это ловушки.',
         A2: 'Повседневные фразы', B1: 'Приставки и управление', B2: 'Тонкие различия и устойчивые выражения',
         start: 'Начать', check: 'Проверить', next: 'Далее', finish: 'Результат', correct: 'Именно так!',
         show: '{word}: показать перевод', score: 'правильно с первой попытки', again: 'Ещё раунд', levels: 'Выбрать уровень',
-        back: 'Назад', slot: 'Пропуск {n}', failed: 'Не удалось загрузить предложения. Проверьте интернет и попробуйте ещё раз.', retry: 'Попробовать ещё раз',
+        back: 'Назад', sound: 'Звук', slot: 'Пропуск {n}', failed: 'Не удалось загрузить предложения. Проверьте интернет и попробуйте ещё раз.', retry: 'Попробовать ещё раз',
     },
 };
 const LEVEL_COLORS = { A2: '#38bdf8', B1: '#facc15', B2: '#fb7185' };
@@ -35,6 +35,7 @@ let items = [];
 let at = 0;
 let placed = [];
 let results = [];
+let streak = 0;
 let lastWord = null;
 let busy = false;
 let answered = false;
@@ -57,6 +58,8 @@ const ICONS = {
     'arrow-left': 'M20 12H4m7-7l-7 7 7 7',
     'check-circle': 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm-4 9.5l2.7 2.7L16 10',
     eye: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+    sound: 'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11',
+    'sound-off': 'M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5m0-5l-5 5',
     translate: 'M3 6h11M8.5 3.5V6M12 6c-1 4.5-4.5 8-8.5 9.5M6 9c1.2 3 3.8 5.5 7 6.5M12.5 20.5l4.3-9.5 4.2 9.5M14 17.5h5.6',
 };
 
@@ -156,6 +159,7 @@ async function openHome() {
     $('#home-text').textContent = t('intro');
     $('#start').textContent = t('start');
     $('#leave').setAttribute('aria-label', t('back'));
+    $('#sound').setAttribute('aria-label', t('sound'));
     $('#levels').replaceChildren(...Object.entries(session.levels).map(([level, { known, total }]) => {
         const button = element('button', 'level');
         button.type = 'button';
@@ -184,6 +188,7 @@ async function startRound(level) {
     items = session.items;
     at = 0;
     results = [];
+    streak = 0;
     busy = false;
     showScreen('play');
     renderCard(true);
@@ -332,6 +337,7 @@ function place(button) {
             .to(flying, { y: dy, rotation: 0, scale: .9, duration: .16, ease: 'power2.in' }, .26);
     }
     tg.HapticFeedback?.impactOccurred('light');
+    sound.play('pick', i);
     lastWord = button.textContent;
     $('#hint').replaceChildren(icon('eye'), t('show', { word: lastWord }));
     $('#hint').style.visibility = 'visible';
@@ -380,12 +386,14 @@ function check() {
     if (results[at] === undefined) {
         // Only the first attempt counts; a failed save must not interrupt the round.
         results[at] = correct;
+        streak = correct ? streak + 1 : 0;
         const answer = { id: item.id, words: placed.map(button => button.textContent) };
         saving = saving.then(() => api('/api/stylistics/answer', { method: 'POST', body: JSON.stringify(answer) }))
             .catch(error => console.error('Stylistics answer was not saved:', error));
     }
     slots.forEach((slot, i) => slot.classList.add(ok[i] ? 'good' : 'bad'));
     tg.HapticFeedback?.notificationOccurred(correct ? 'success' : 'error');
+    sound.play(correct ? 'right' : 'wrong', streak);
     const scene = scenes()[item.scene];
     if (!idle) startIdle(item);
     pauseIdle(false);
@@ -446,6 +454,7 @@ function showResult() {
         return row;
     }));
     showScreen('done');
+    sound.play('finish', results.every(Boolean));
     prepareRound(session.level).catch(error => console.warn('Round is not ready yet:', error));
 }
 
@@ -459,6 +468,16 @@ $('#hint').onclick = () => {
     $('#hint').replaceChildren(icon('translate'), `${entry.word}: ${entry.translation}`);
 };
 $('#leave').append(icon('arrow-left'));
+function renderSoundButton() {
+    $('#sound').replaceChildren(icon(sound.muted ? 'sound-off' : 'sound'));
+    $('#sound').setAttribute('aria-pressed', !sound.muted);
+}
+$('#sound').onclick = () => {
+    sound.setMuted(!sound.muted);
+    renderSoundButton();
+    sound.play('pick');
+};
+renderSoundButton();
 $('#go').onclick = () => { if (!busy) (answered ? next : check)(); };
 
 openHome();

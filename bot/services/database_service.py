@@ -400,13 +400,14 @@ class TrainingService:
     @staticmethod
     async def update_session(session, training_id: Any,
                              user_translation: str, is_correct: bool, explanation: str = None,
-                             quality_percentage: int = None):
+                             quality_percentage: int = None, corrected_answer: str = ""):
         col = mongo_service.db().training_sessions
         await col.update_one({"_id": training_id}, {"$set": {
             "user_translation": user_translation,
             "is_correct": is_correct,
             "explanation": explanation,
             "quality_percentage": quality_percentage,
+            "corrected_answer": corrected_answer,
             "answered_at": _now(),
         }})
 

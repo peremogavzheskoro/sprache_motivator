@@ -12,6 +12,7 @@ from bot.utils.keyboards import (
     get_express_trainer_keyboard, 
     get_express_task_keyboard,
     get_express_next_keyboard,
+    get_retry_keyboard,
     get_express_settings_keyboard,
     get_express_topic_level_keyboard,
     get_express_topic_selection_keyboard
@@ -19,13 +20,16 @@ from bot.utils.keyboards import (
 from bot.config import settings
 from bot.services import mongo_service
 from bot.services.redis_service import redis_service
+from bot.services import trainer_feedback
 from bot.services import usage_limits
+import logging
 import random
 from bson import ObjectId
 from bson.errors import InvalidId
 
 
 router = Router()
+logger = logging.getLogger(__name__)
 
 
 class _RedisStateFilter(Filter):
@@ -252,7 +256,14 @@ async def show_hint(callback: CallbackQuery):
             return
         
         # Show the hint with the expected translation
-        expected_translation = training.get("expected_translation", "")
+        try:
+            expected_translation = await trainer_feedback.reference_translation(
+                training, lang, user.learning_language.value
+            )
+        except Exception:
+            logger.exception("Hint translation failed")
+            await callback.answer(get_text(lang, "translation_error"), show_alert=True)
+            return
         # Remove the inline keyboard from the original message to prevent multiple clicks
         await callback.message.edit_reply_markup(reply_markup=None)
         # Send hint as a new message so the original task remains visible
@@ -267,6 +278,36 @@ async def show_hint(callback: CallbackQuery):
         
         # Clear training state - this task won't count towards daily stats
         await redis_service.clear_user_state(callback.from_user.id)
+    
+    await callback.answer()
+
+
+@router.callback_query(F.data.regexp(r"^retry_(express|daily)_[0-9a-f]{24}$"))
+async def retry_sentence(callback: CallbackQuery):
+    """Let the learner write a sentence with mistakes once more (both trainers)."""
+    _, kind, training_id_str = callback.data.split("_")
+    
+    async with async_session_maker() as session:
+        user = await UserService.get_or_create_user(session, callback.from_user.id)
+        lang = user.interface_language.value
+        
+        if await usage_limits.ai_paused(user):
+            await callback.answer(get_text(lang, "ai_paused"), show_alert=True)
+            return
+        if await redis_service.get_user_state(callback.from_user.id):
+            await callback.answer(get_text(lang, "retry_other_task"), show_alert=True)
+            return
+        training = await trainer_feedback.claim_retry(ObjectId(training_id_str), user.id)
+        if not training:
+            await callback.answer(get_text(lang, "retry_unavailable"), show_alert=True)
+            return
+        
+        await redis_service.set_user_state(
+            callback.from_user.id,
+            "awaiting_express_answer" if kind == "express" else "awaiting_training_answer",
+            {"training_id": training_id_str, "retry": True},
+        )
+        await callback.message.answer(get_text(lang, "retry_task", sentence=training["sentence"]))
     
     await callback.answer()
 
@@ -322,14 +363,6 @@ async def send_express_task(user_id: int, bot, chat_id: int):
                 topic,
                 user_id=user.id
             )
-
-            # Get expected translation
-            expected_translation, _ = await translation_service.translate(
-                sentence,
-                lang,
-                learning_lang,
-                None  # Don't count tokens for system-generated tasks
-            )
         except Exception:
             await usage_limits.release_trainer_sentence(user)
             raise
@@ -356,14 +389,14 @@ async def send_express_task(user_id: int, bot, chat_id: int):
             session,
             user.id,
             sentence,
-            expected_translation,
+            "",  # translated on demand by the hint button
             difficulty,
             topic  # Pass topic to training session
         )
         # Optional mirror to Mongo
         if settings.mongo_enabled and mongo_service.is_ready():
             try:
-                await mongo_service.store_training_session(user.id, sentence, expected_translation, difficulty.value)
+                await mongo_service.store_training_session(user.id, sentence, "", difficulty.value)
             except Exception:
                 pass
         
@@ -425,6 +458,17 @@ async def check_express_answer(message: Message, state: FSMContext):
         # Send typing indicator to show the bot is processing
         await message.bot.send_chat_action(chat_id=message.chat.id, action="typing")
         
+        if redis_state["data"].get("retry"):
+            try:
+                feedback = await trainer_feedback.check_retry(training, user_answer, learning_lang, lang)
+            except Exception:
+                logger.exception("Retry check failed")
+                await message.answer(get_text(lang, "translation_error"))
+                return
+            await message.answer(feedback, reply_markup=get_express_next_keyboard(lang))
+            await redis_service.clear_user_state(message.from_user.id)
+            return
+        
         # Check translation with quality assessment
         try:
             is_correct, correct_translation, explanation, quality_percentage = await translation_service.check_translation(
@@ -433,11 +477,10 @@ async def check_express_answer(message: Message, state: FSMContext):
                 learning_lang,
                 lang
             )
-        except Exception as e:
-            import logging
-            logging.getLogger(__name__).error(f"Error checking translation: {e}")
+        except Exception:
+            # Keep the task open so the same answer can be sent again.
+            logger.exception("Answer check failed")
             await message.answer(get_text(lang, "translation_error"))
-            await redis_service.clear_user_state(message.from_user.id)
             return
         
         # Update training session with quality
@@ -447,7 +490,8 @@ async def check_express_answer(message: Message, state: FSMContext):
             user_answer,
             is_correct,
             explanation,
-            quality_percentage
+            quality_percentage,
+            correct_translation,
         )
         
         # Update user stats
@@ -476,16 +520,9 @@ async def check_express_answer(message: Message, state: FSMContext):
         # Build feedback message with streak info
         feedback_parts = []
         
-        if is_correct:
-            feedback_parts.append(get_text(lang, "correct_answer_with_quality", quality=quality_percentage))
-        else:
-            feedback_parts.append(get_text(
-                lang,
-                "incorrect_answer",
-                explanation=explanation or "",
-                quality=quality_percentage,
-                correct=correct_translation or ""
-            ))
+        feedback_parts.append(trainer_feedback.answer_text(
+            lang, is_correct, quality_percentage, correct_translation, explanation
+        ))
         
         # Add streak message if active
         if streak_days > 1:
@@ -496,15 +533,11 @@ async def check_express_answer(message: Message, state: FSMContext):
             milestone_key = f"streak_milestone_{milestone}"
             feedback_parts.append(get_text(lang, milestone_key))
         
-        # Add perfect day message if 100%
-        if quality_percentage == 100:
-            feedback_parts.append(get_text(lang, "perfect_day"))
-        
-        # Add encouragement after mistake
-        if not is_correct and quality_percentage < 70:
-            feedback_parts.append(get_text(lang, "encouragement_after_mistake"))
-        
-        await message.answer("\n\n".join(feedback_parts), reply_markup=get_express_next_keyboard(lang))
+        keyboard = (
+            get_express_next_keyboard(lang) if is_correct
+            else get_retry_keyboard(lang, "express", training_id_str)
+        )
+        await message.answer("\n\n".join(feedback_parts), reply_markup=keyboard)
         
         # Clear training state
         await redis_service.clear_user_state(message.from_user.id)

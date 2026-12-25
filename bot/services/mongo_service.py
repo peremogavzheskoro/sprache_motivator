@@ -137,6 +137,17 @@ async def update_daily_stats(
     )
 
 
+async def is_perfect_day(user_id: int) -> bool:
+    """True when every daily-trainer task planned for today is done with 100%."""
+    if not is_ready():
+        return False
+    doc = await db().daily_stats.find_one({"user_id": user_id, "date": _today_midnight_utc()})
+    if not doc:
+        return False
+    done = doc.get("completed_tasks", 0)
+    return done > 0 and done >= doc.get("expected_tasks", 0) and doc.get("quality_sum", 0) == done * 100
+
+
 async def update_flashcard_daily_stats(user_id: int, result: str, *, now=None, session=None) -> None:
     """Increment today's flashcard counters for social statistics."""
     if not is_ready():

@@ -51,3 +51,4 @@ Thumbs.db
 cookies/*.txt
 voice_cache/
 credentials/
+trainer_models_report.md

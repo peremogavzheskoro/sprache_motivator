@@ -21,6 +21,7 @@ REDIS_TTL_SECONDS = 3 * 24 * 60 * 60
 
 # USD per 1M tokens (input, output). Update if OpenAI changes prices.
 MODEL_PRICES = {
+    "gpt-6-luna": (0.10, 0.50),
     "gpt-4o": (2.50, 10.00),
     "gpt-4o-mini": (0.15, 0.60),
 }

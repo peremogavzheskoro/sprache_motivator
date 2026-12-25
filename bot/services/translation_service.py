@@ -1,30 +1,15 @@
 from openai import AsyncOpenAI
-from typing import Optional, Tuple, List, Dict
+from typing import Optional, Tuple
 import re
 import json
-import aiohttp
 from bot.config import settings
+from bot.services.ai_models import chat_params
+from bot.locales.texts import get_text
 from bot.services.redis_service import redis_service
+from bot.services.trainer_feedback import same_answer
 
 
 class TranslationService:
-    # Keywords indicating educational feedback about language issues
-    EDUCATIONAL_KEYWORDS = [
-        'grammar', 'article', 'case', 'verb', 'word order',
-        'spelling', 'punctuation', 'capitalization',
-        'грамматика', 'артикль', 'падеж', 'глагол', 
-        'порядок слов', 'орфография', 'пунктуация',
-        'граматика', 'відмінок', 'дієслово', 
-        'написання', 'пунктуація'
-    ]
-    
-    # Phrases indicating system errors (not educational feedback)
-    SYSTEM_ERROR_PHRASES = [
-        'internal error', 'unable to process', 
-        'error processing', 'system error',
-        'внутренняя ошибка', 'невозможно обработать'
-    ]
-    
     def __init__(self):
         # Fail fast: a user waiting in chat should not hang for minutes on an API outage.
         self.client = AsyncOpenAI(api_key=settings.OPENAI_API_KEY, timeout=30.0, max_retries=1)
@@ -35,20 +20,7 @@ class TranslationService:
         response = await self.client.chat.completions.create(**kwargs)
         await usage_tracker.record(feature, kwargs.get("model", ""), getattr(response, "usage", None))
         return response
-        self.german_articles = {
-            "der": "masculine",
-            "die": "feminine", 
-            "das": "neuter",
-            "plural": "plural"
-        }
-        # Pre-map LanguageTool language tags
-        self.lt_lang_map = {
-            "de": "de-DE",
-            "en": "en-US",
-            "ru": "ru-RU",
-            "uk": "uk-UA",
-        }
-    
+
     async def translate(
         self, 
         text: str, 
@@ -83,13 +55,11 @@ class TranslationService:
         # Call OpenAI API
         response = await self._chat(
             "translator" if user_id else "trainer_translate",
-            model="gpt-4o",
             messages=[
                 {"role": "system", "content": "You are a professional translator."},
                 {"role": "user", "content": prompt}
             ],
-            temperature=0.3,
-            max_tokens=500
+            **chat_params(settings.AI_MODEL, max_tokens=500, temperature=0.3),
         )
         
         translation = response.choices[0].message.content.strip()
@@ -171,6 +141,7 @@ class TranslationService:
         }
         
         interface_lang_name = lang_names.get(interface_lang, interface_lang)
+        practice_lang_name = lang_names.get(target_lang, target_lang)
         
         # Get mastered sentence hashes if user_id provided
         mastered_hashes = set()
@@ -197,16 +168,13 @@ class TranslationService:
         
         # Sentence style variations for more engaging content
         style_variations = [
-            "from a first-person perspective, as if someone is sharing their experience",
-            "as a dialogue line that someone might say in a real conversation",
-            "describing a relatable everyday situation with a touch of humor",
-            "expressing an opinion or feeling about something",
-            "telling a mini-story or interesting fact",
-            "as a question someone might ask in daily life",
-            "with a slight emotional undertone (happiness, curiosity, surprise)",
-            "describing a sensory experience (what someone sees, hears, or feels)",
-            "as advice or a life tip someone might share",
-            "about a common problem or funny mishap",
+            "first person, about something that happened today or yesterday",
+            "a question to a neighbour, colleague, doctor or shop assistant",
+            "a request or an arrangement (time, place, appointment)",
+            "a plan for the next days",
+            "an opinion or a feeling with a simple reason",
+            "a small everyday problem and what the person does about it",
+            "a line from a phone call or a short message",
         ]
         
         # Try up to 5 times to generate a non-mastered sentence
@@ -221,31 +189,27 @@ class TranslationService:
             if attempt > 0:
                 uniqueness_hint = f"\n- This is attempt {attempt + 1}, so create something completely different from typical sentences"
             
-            prompt = f"""Generate a lively, natural sentence in {interface_lang_name} at {difficulty_descriptions.get(difficulty, 'A2')} difficulty level{topic_instruction}.
+            prompt = f"""Write one natural sentence in {interface_lang_name} at {difficulty_descriptions.get(difficulty, 'A2')} difficulty level{topic_instruction}.
 
 Style: {selected_style}
 
 Requirements:
 - CRITICAL: The sentence MUST be grammatically perfect in {interface_lang_name}. Double-check verb conjugations, cases, and word endings.
 - IMPORTANT: Keep the sentence SHORT - exactly {length_limit}. No longer!
-- Make it feel like something a real person would actually say
-- Include concrete details, names, or specific situations when appropriate
-- Avoid generic or textbook-style sentences
-- The sentence should evoke emotion, curiosity, or a smile
-- Keep it natural and conversational
+- Something people really say or write in everyday life in Germany: work, appointments, offices, housing, shopping, family
+- Plain facts only: no poetic images, jokes, sounds of nature or odd combinations of things
+- Every word must be common, and its {practice_lang_name} translation must be known at {difficulty} level
 - ONE simple idea per sentence, no compound sentences with multiple clauses{uniqueness_hint}
 
 Provide only the sentence without any explanations."""
             
             response = await self._chat(
                 "trainer_generate",
-                model="gpt-4o",
                 messages=[
-                    {"role": "system", "content": f"You are a native {interface_lang_name} speaker and creative language teacher. You create engaging, memorable practice sentences with PERFECT grammar. Your sentences feel alive - they tell mini-stories, express real emotions, and describe situations that learners can relate to. NEVER make grammar mistakes - always verify verb forms, noun cases, and word endings are correct in {interface_lang_name}."},
+                    {"role": "system", "content": f"You are a native {interface_lang_name} speaker and language teacher. You write natural everyday practice sentences with PERFECT grammar. NEVER make grammar mistakes - always verify verb forms, noun cases, and word endings are correct in {interface_lang_name}."},
                     {"role": "user", "content": prompt}
                 ],
-                temperature=0.8,
-                max_tokens=150
+                **chat_params(settings.AI_MODEL, max_tokens=150, temperature=0.8),
             )
             
             sentence = response.choices[0].message.content.strip()
@@ -269,269 +233,116 @@ Provide only the sentence without any explanations."""
         interface_lang: str
     ) -> Tuple[bool, str, str, int]:
         """
-        Strictly evaluate a translation attempt.
-        Returns: (is_correct, correct_translation, explanation, quality_percentage)
+        Evaluate a translation attempt.
+        Returns: (is_correct, corrected_answer, explanation, quality_percentage)
         """
-        # Language names for prompt clarity
         lang_names = {"uk": "Ukrainian", "ru": "Russian", "en": "English", "de": "German"}
-        interface_lang_name = lang_names.get(interface_lang, interface_lang)
-        expected_lang_name = lang_names.get(expected_lang, expected_lang)
+        explain_in = lang_names.get(interface_lang, interface_lang)
+        target = lang_names.get(expected_lang, expected_lang)
 
-        # Strict JSON-only evaluation prompt
-        eval_prompt = f"""
-Evaluate a learner translation. Input:
-ORIGINAL: {original}
-LEARNER: {user_translation}
-TARGET_LANG: {expected_lang_name}
+        system_prompt = f"""You check translations into {target} written by adult learners (A2-B1).
 
-Rules:
-- If there is ANY grammar, morphology, article, case, conjugation, word order, capitalization or clear spelling error, status MUST be INCORRECT.
-- Only PERFECT answers (no errors) can be CORRECT.
-- Score quality 0-100 using this FAIR scale:
-  * 100: Perfect translation, no errors at all
-  * 95-99: Nearly perfect, only minor stylistic differences (word choice synonym, slightly different but correct phrasing)
-  * 90-94: One tiny error (missing/wrong punctuation, minor capitalization)
-  * 85-89: One small grammar error (wrong article, small case error, minor spelling typo)
-  * 80-84: Two small errors OR one medium error (wrong verb form, word order issue)
-  * 70-79: Several small errors OR one significant error affecting meaning slightly
-  * 50-69: Multiple errors that affect understanding but core meaning is preserved
-  * 30-49: Many errors, meaning partially lost
-  * 10-29: Severe errors, hard to understand
-  * 0-9: Completely wrong, off-topic, or meaning totally lost
-- Provide the best CORRECT translation in TARGET_LANG in the "correct" field.
-- Return STRICT JSON only: {{"status":"CORRECT|INCORRECT","correct":"...","quality":<int>,"errors":["error 1","error 2",...]}}
-- Explanations in errors must be in {interface_lang_name} and name concrete issues (article/case/verb/word order/orthography), with correct forms.
-""".strip()
+"corrected": the learner's own sentence with the smallest changes that make it correct. Keep the learner's words and word order wherever they are acceptable. If the answer is unusable, give a natural translation.
+
+"errors": only real mistakes, most important first, at most 3. Group mistakes of the same kind into one item.
+- wrong: the exact fragment the learner wrote (empty string if something is missing)
+- right: the corrected fragment, exactly as it appears in "corrected"
+- rule: ONE short sentence in {explain_in}, up to 15 words, that says WHY: name the rule and what triggers it in this sentence. Simple words, no praise, never just "must be X".
+Look at verb form and agreement, verb position, case after the verb or preposition, article and gender, noun capitals, missing or changed meaning.
+
+These are NOT mistakes: synonyms, another correct word order or tense with the same meaning, another spelling of a name, ae/oe/ue/ss for ä/ö/ü/ß, a missing full stop at the end.
+If nothing is wrong, return an empty list.
+
+"quality": 100 no mistakes; 85-94 one small mistake; 70-84 two small or one serious; 50-69 several, meaning still clear; 20-49 meaning partly lost; 0-19 unrelated or no translation."""
 
         response = await self._chat(
             "trainer_check",
-            model="gpt-4o",
             messages=[
-                {"role": "system", "content": "You are a strict language teacher for precise grammar checking. Respond with strict JSON only."},
-                {"role": "user", "content": eval_prompt},
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": json.dumps(
+                    {"original": original, "learner_answer": user_translation}, ensure_ascii=False
+                )},
             ],
-            temperature=0.1,
-            max_tokens=400,
+            response_format=CHECK_FORMAT,
+            **chat_params(settings.AI_CHECK_MODEL, max_tokens=700, temperature=0.1),
         )
+        # A cut-off or refused reply fails here; the trainers then ask to send the answer again.
+        data = json.loads(response.choices[0].message.content or "")
 
-        raw = (response.choices[0].message.content or "").strip()
+        corrected = data["corrected"].strip()
+        errors = [e for e in data["errors"] if e["wrong"].strip() != e["right"].strip()][:3]
+        if same_answer(user_translation, corrected):
+            errors = []  # nothing was changed, so there is nothing to explain
+        elif expected_lang == "de":
+            missed = _missed_capitals(user_translation, corrected, errors)
+            if missed:
+                errors.append({
+                    "wrong": ", ".join(word.lower() for word in missed),
+                    "right": ", ".join(missed),
+                    "rule": get_text(interface_lang, "rule_capitals"),
+                })
 
-        # Defaults
-        is_correct = False
-        correct_translation = ""
-        quality_percentage = 0
-        errors_list = []
+        quality = max(0, min(100, int(data["quality"])))
+        if not errors and not same_answer(user_translation, corrected) and quality < 85:
+            # The model rejects the answer but names no mistake: show the correction anyway.
+            return False, corrected, get_text(interface_lang, "rule_compare"), quality
+        quality = min(quality, 94) if errors else 100
+        return not errors, corrected, format_errors(errors), quality
 
-        # Try parse JSON
-        json_parsed = False
-        try:
-            data = json.loads(raw)
-            status_val = str(data.get("status", "")).upper()
-            is_correct = status_val == "CORRECT"
-            correct_translation = (data.get("correct") or "").strip()
-            quality_percentage = int(data.get("quality", 0))
-            quality_percentage = max(0, min(100, quality_percentage))
-            errors = data.get("errors") or []
-            if isinstance(errors, list):
-                errors_list = [str(e) for e in errors if str(e).strip()]
-            else:
-                errors_list = [str(errors)]
-            json_parsed = True
-        except Exception:
-            # Fallback: try to extract JSON from response if it's embedded in text
-            # Look for JSON objects that contain "status" field
-            json_match = re.search(r'\{(?:[^{}]|(?:\{[^{}]*\}))*?"status"(?:[^{}]|(?:\{[^{}]*\}))*?\}', raw, re.DOTALL)
-            if json_match:
-                try:
-                    data = json.loads(json_match.group(0))
-                    status_val = str(data.get("status", "")).upper()
-                    is_correct = status_val == "CORRECT"
-                    correct_translation = (data.get("correct") or "").strip()
-                    quality_percentage = int(data.get("quality", 0))
-                    quality_percentage = max(0, min(100, quality_percentage))
-                    errors = data.get("errors") or []
-                    if isinstance(errors, list):
-                        errors_list = [str(e) for e in errors if str(e).strip()]
-                    else:
-                        errors_list = [str(errors)]
-                    json_parsed = True
-                except Exception:
-                    pass
-            
-            # If JSON extraction failed, try to parse as structured text
-            if not json_parsed:
-                # Try to extract information from text format
-                is_correct = False
-                quality_percentage = 40
-                
-                # Try to extract errors/explanations from the response
-                # Look for common patterns like lists, error descriptions, etc.
-                lines = raw.split('\n')
-                extracted_errors = []
-                
-                for line in lines:
-                    line = line.strip()
-                    # Skip empty lines, JSON artifacts, and system error messages
-                    if not line or line in ['{', '}', '[', ']']:
-                        continue
-                    # Skip generic system errors (not educational feedback)
-                    if any(phrase in line.lower() for phrase in self.SYSTEM_ERROR_PHRASES):
-                        continue
-                    # Look for educational error descriptions (lines that describe language issues)
-                    # Common patterns: starts with list markers, or contains grammar/language issue keywords
-                    if (line.startswith('-') or line.startswith('*') or 
-                        line.startswith('•') or re.match(r'^\d+[.\)]\s+', line) or
-                        any(word in line.lower() for word in self.EDUCATIONAL_KEYWORDS)):
-                        # Clean up the line (remove list markers)
-                        cleaned = re.sub(r'^[-*•\d.)]+\s*', '', line)
-                        if cleaned and len(cleaned) > 10:  # Require meaningful length
-                            extracted_errors.append(cleaned)
-                
-                if extracted_errors:
-                    errors_list = extracted_errors
-                else:
-                    # If we couldn't extract anything meaningful, provide a helpful default
-                    # based on the interface language
-                    if interface_lang == "uk":
-                        errors_list = ["Знайдено помилки в граматиці, пунктуації або значенні. Перевірте артиклі, відмінки, закінчення слів та порядок слів."]
-                    else:  # Russian
-                        errors_list = ["Обнаружены ошибки в грамматике, пунктуации или значении. Проверьте артикли, падежи, окончания слов и порядок слов."]
 
-        # Ensure we always provide a correct translation string
-        if not correct_translation:
-            try:
-                correct_translation, _ = await self.translate(original, interface_lang, expected_lang, None)
-            except Exception:
-                correct_translation = ""
+CHECK_FORMAT = {
+    "type": "json_schema",
+    "json_schema": {
+        "name": "answer_check",
+        "strict": True,
+        "schema": {
+            "type": "object",
+            "additionalProperties": False,
+            "required": ["corrected", "errors", "quality"],
+            "properties": {
+                "corrected": {"type": "string"},
+                "errors": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": False,
+                        "required": ["wrong", "right", "rule"],
+                        "properties": {
+                            "wrong": {"type": "string"},
+                            "right": {"type": "string"},
+                            "rule": {"type": "string"},
+                        },
+                    },
+                },
+                "quality": {"type": "integer"},
+            },
+        },
+    },
+}
 
-        # Language-specific rule-based penalties and corrections
-        penalties = 0
-        u = user_translation.strip()
-        u_lower = u.lower()
-        
-        def penalize(reason: str, amount: int = 10):
-            nonlocal penalties, errors_list
-            penalties += max(0, amount)
-            if reason not in errors_list:
-                errors_list.append(reason)
-        
-        # German-specific heuristics
-        if expected_lang.lower() == "de":
-            # Common mistakes
-            # catch 'eden Tag' only when 'jeden Tag' is not present
-            if "eden tag" in u_lower and "jeden tag" not in u_lower:  # jeden Tag
-                penalize("Орфография: нужно 'jeden Tag' (Akkusativ)", 20)
-            if "das gesund" in u_lower or re.search(r"\bgesund(?!heit)\b", u_lower):
-                penalize("Лексика/существительное: требуется 'die Gesundheit' (существительное с заглавной)", 25)
-            if "damit" in u_lower and " zu " in u_lower:
-                penalize("Конструкция цели: вместо 'damit ... zu' использовать 'um ... zu'", 20)
-            # Capitalization of nouns: very rough heuristic – if line contains 'gesundheit' in lowercase
-            if "gesundheit" in u_lower and "Gesundheit" not in u:
-                penalize("Правописание: существительные в немецком с заглавной — 'Gesundheit'", 10)
-        
-        # English-specific heuristics
-        elif expected_lang.lower() == "en":
-            # Common ESL mistakes
-            # Subject-verb agreement: "he go" instead of "he goes"
-            if re.search(r"\b(he|she|it)\s+(go|do|have)\b", u_lower):
-                penalize("Grammar: subject-verb agreement (he/she/it + verb+s)", 15)
-            # Double negatives: "don't have no"
-            if re.search(r"\bdon't\s+\w*\s*no\b", u_lower) or re.search(r"\bno\s+\w*\s*not\b", u_lower):
-                penalize("Grammar: avoid double negatives in standard English", 15)
-            # Article errors: "an" before consonant sounds (university, European, one)
-            # Note: 'u' in 'university' has /j/ consonant sound, so needs 'a'
-            if re.search(r"\ban\s+(university|user|uniform|euro|one)\b", u_lower):
-                penalize("Article: use 'a' before consonant sounds (a university, a European)", 10)
-            # "a" before vowel sounds (but not before 'u' with /j/ sound)
-            if re.search(r"\ba\s+(apple|orange|hour|elephant|umbrella|idea)\b", u_lower):
-                penalize("Article: use 'an' before vowel sounds (an apple, an hour)", 10)
-            # Common spelling: "recieve" instead of "receive"
-            if "recieve" in u_lower:
-                penalize("Spelling: 'receive' (i before e except after c)", 10)
-            # "alot" instead of "a lot"
-            if "alot" in u_lower:
-                penalize("Spelling: 'a lot' (two words)", 10)
 
-        # Apply penalties to quality and correctness
-        if penalties:
-            quality_percentage = max(0, quality_percentage - penalties)
-            is_correct = False
+def _missed_capitals(answer: str, corrected: str, errors: list) -> list:
+    """Words the learner wrote in lower case that no listed mistake mentions."""
+    written = set(re.findall(r"\w+", answer))
+    explained = set(re.findall(r"\w+", " ".join(e["right"] for e in errors)))
+    first_written = (re.findall(r"\w+", answer) or [""])[0]
+    missed = []
+    for index, word in enumerate(re.findall(r"\w+", corrected)):
+        if index == 0 and first_written != word.lower():
+            continue  # another word was moved to the front; that is not a capitals mistake
+        if word[0].isupper() and word not in written | explained and word.lower() in written:
+            if word not in missed:
+                missed.append(word)
+    return missed
 
-        # LanguageTool grammar check (deterministic). Non-fatal if unavailable.
-        lt_matches: List[Dict] = []
-        if settings.LANGUAGETOOL_ENABLED and settings.LANGUAGETOOL_URL:
-            try:
-                lt_lang = self.lt_lang_map.get(expected_lang.lower(), expected_lang)
-                lt_matches = await self._languagetool_check(text=u, language=lt_lang)
-                if lt_matches:
-                    # Penalize per match, capped
-                    penalty_per_issue = 6
-                    max_penalty = 40
-                    lt_penalty = min(max_penalty, penalty_per_issue * len(lt_matches))
-                    quality_percentage = max(0, quality_percentage - lt_penalty)
-                    is_correct = False
-                    # Add top messages to errors
-                    for m in lt_matches[:5]:
-                        msg = m.get("message") or m.get("shortMessage") or "Grammar issue"
-                        rule_id = (m.get("rule", {}) or {}).get("id", "")
-                        formatted = f"[LT] {msg}{f' ({rule_id})' if rule_id else ''}"
-                        if formatted not in errors_list:
-                            errors_list.append(formatted)
-            except Exception:
-                # If LT is down, proceed without it
-                pass
 
-        # Final strictness: ensure CORRECT only if high score and no errors
-        if is_correct and (quality_percentage < 90 or errors_list):
-            is_correct = False
-
-        # Build tutor-style explanation in interface language from errors
-        explanation = "\n".join(errors_list).strip()
-        if not explanation:
-            # Provide minimal educational note even when perfect
-            if interface_lang == "uk":
-                explanation = (
-                    "Переклад відповідає оригіналу без граматичних помилок." if is_correct
-                    else "У відповіді виявлено помилки. Перевірте артиклі, відмінки, орфографію та порядок слів."
-                )
-            else:  # Russian
-                explanation = (
-                    "Перевод соответствует оригиналу без грамматических ошибок." if is_correct
-                    else "В ответе обнаружены ошибки. Проверьте артикли, падежи, орфографию и порядок слов."
-                )
-
-        return is_correct, correct_translation, explanation, quality_percentage
-
-    async def _languagetool_check(self, text: str, language: str) -> List[Dict]:
-        """Call LanguageTool HTTP server /v2/check and return matches list.
-        Non-raising: returns [] on any error.
-        """
-        base = settings.LANGUAGETOOL_URL.rstrip("/")
-        url = f"{base}/v2/check"
-        data = {
-            "text": text,
-            "language": language,
-            "enabledOnly": "false",
-        }
-        timeout = aiohttp.ClientTimeout(total=6)
-        async with aiohttp.ClientSession(timeout=timeout) as session:
-            async with session.post(url, data=data) as resp:
-                if resp.status != 200:
-                    return []
-                payload = await resp.json(content_type=None)
-                matches = payload.get("matches") or []
-                # Normalize a bit
-                norm: List[Dict] = []
-                for m in matches:
-                    if isinstance(m, dict):
-                        norm.append({
-                            "message": m.get("message"),
-                            "shortMessage": m.get("shortMessage"),
-                            "offset": m.get("offset"),
-                            "length": m.get("length"),
-                            "rule": m.get("rule") or {},
-                        })
-                return norm
+def format_errors(errors: list) -> str:
+    lines = []
+    for number, error in enumerate(errors, 1):
+        wrong, right = error["wrong"].strip(), error["right"].strip()
+        change = f"{wrong} → {right}" if wrong and right else (f"+ {right}" if right else f"− {wrong}")
+        lines.append(f"{number}. {change}\n{error['rule'].strip()}")
+    return "\n\n".join(lines)
 
 
 translation_service = TranslationService()

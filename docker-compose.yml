@@ -1,5 +1,12 @@
+x-bounded-logging: &bounded-logging
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "5"
+
 services:
   redis:
+    logging: *bounded-logging
     image: redis:7-alpine
     # Only reachable from this host; the bot uses the internal "redis" hostname.
     ports:
@@ -14,6 +21,7 @@ services:
       retries: 5
 
   languagetool:
+    logging: *bounded-logging
     image: erikvl87/languagetool:latest
     environment:
       - LT_SERVER_OPTS=-Xms256m -Xmx1g
@@ -27,6 +35,7 @@ services:
     restart: unless-stopped
 
   bot:
+    logging: *bounded-logging
     build:
       context: .
       dockerfile: Dockerfile

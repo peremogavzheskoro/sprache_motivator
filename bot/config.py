@@ -9,6 +9,13 @@ class Settings(BaseSettings):
     
     # OpenAI
     OPENAI_API_KEY: str
+    # Sentences, translations and word explanations / checking of learner answers.
+    AI_MODEL: str = "gpt-6-luna"
+    AI_CHECK_MODEL: str = "gpt-6-luna"
+    # Models newer than gpt-4 only. Thinking is billed as output and slows the reply,
+    # but checking with "low" finds more mistakes (tools/compare_trainer_models.py).
+    AI_REASONING_EFFORT: str = "none"
+    AI_CHECK_REASONING_EFFORT: str = "low"
     
     # MongoDB (required)
     # Example: mongodb+srv://user:pass@cluster/dbname
@@ -17,11 +24,6 @@ class Settings(BaseSettings):
     # Redis
     REDIS_HOST: str = "redis"
     REDIS_PORT: int = 6379
-    
-    # LanguageTool grammar server
-    # Example: http://languagetool:8010 or http://localhost:8010
-    LANGUAGETOOL_URL: str = "http://languagetool:8010"
-    LANGUAGETOOL_ENABLED: bool = True
     
     # Admin
     ADMIN_IDS: str = ""

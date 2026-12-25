@@ -29,6 +29,7 @@ import aiohttp
 
 from bot.config import settings
 from bot.services import mongo_service
+from bot.services.ai_models import chat_params
 from bot.services.redis_service import redis_service
 
 logger = logging.getLogger(__name__)
@@ -1184,14 +1185,12 @@ async def _openai_explain(
     )
 
     resp = await client.chat.completions.create(
-        model="gpt-4o-mini",
         messages=[
             {"role": "system", "content": system_prompt},
             {"role": "user",   "content": user_prompt},
         ],
-        max_tokens=200,
-        temperature=0.4,
+        **chat_params(settings.AI_MODEL, max_tokens=200, temperature=0.4),
     )
     from bot.services import usage_tracker
-    await usage_tracker.record("video_explain", "gpt-4o-mini", getattr(resp, "usage", None))
+    await usage_tracker.record("video_explain", settings.AI_MODEL, getattr(resp, "usage", None))
     return resp.choices[0].message.content.strip()

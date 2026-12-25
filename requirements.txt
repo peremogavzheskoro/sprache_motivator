@@ -1,6 +1,6 @@
 aiogram==3.3.0
 aiohttp==3.9.1
-openai>=1.54.0
+openai>=1.109.0
 redis==5.0.1
 python-dotenv==1.0.0
 pydantic==2.5.3

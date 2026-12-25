@@ -1,3 +1,5 @@
+import logging
+
 from aiogram import Router, F
 from aiogram.filters import Filter
 from aiogram.types import Message, CallbackQuery
@@ -8,14 +10,16 @@ from bot.models.database import UserStatus, WorkMode, DifficultyLevel, TrainerTo
 from bot.services.database_service import UserService, TrainingService
 from bot.services.translation_service import translation_service
 from bot.locales.texts import get_text
-from bot.utils.keyboards import get_trainer_keyboard, get_main_menu_keyboard
+from bot.utils.keyboards import get_trainer_keyboard, get_main_menu_keyboard, get_retry_keyboard
 from bot.config import settings
 from bot.services import mongo_service
+from bot.services import trainer_feedback
 from bot.services import usage_limits
 from bot.handlers.admin import is_admin
 
 
 router = Router()
+logger = logging.getLogger(__name__)
 
 
 class _RedisStateFilter(Filter):
@@ -548,7 +552,14 @@ async def show_hint(callback: CallbackQuery):
             return
         
         # Show the hint with the expected translation
-        expected_translation = training.get("expected_translation", "")
+        try:
+            expected_translation = await trainer_feedback.reference_translation(
+                training, lang, user.learning_language.value
+            )
+        except Exception:
+            logger.exception("Hint translation failed")
+            await callback.answer(get_text(lang, "translation_error"), show_alert=True)
+            return
         # Remove the inline keyboard from the original message to prevent multiple clicks
         await callback.message.edit_reply_markup(reply_markup=None)
         # Send hint as a new message so the original task remains visible
@@ -627,14 +638,6 @@ async def send_training_task(bot, user_id: int):
                 topic,
                 user_id=user.id
             )
-
-            # Get expected translation
-            expected_translation, _ = await translation_service.translate(
-                sentence,
-                lang,
-                learning_lang,
-                None  # Don't count tokens for system-generated tasks
-            )
         except Exception:
             await usage_limits.release_trainer_sentence(user)
             raise
@@ -664,14 +667,14 @@ async def send_training_task(bot, user_id: int):
             session,
             user.id,
             sentence,
-            expected_translation,
+            "",  # translated on demand by the hint button
             difficulty,
             topic  # Pass topic to training session
         )
         # Optional mirror to Mongo
         if settings.mongo_enabled and mongo_service.is_ready():
             try:
-                await mongo_service.store_training_session(user.id, sentence, expected_translation, difficulty.value)
+                await mongo_service.store_training_session(user.id, sentence, "", difficulty.value)
             except Exception:
                 pass
         
@@ -756,6 +759,17 @@ async def check_training_answer(message: Message, state: FSMContext):
         # Send typing indicator to show the bot is processing
         await message.bot.send_chat_action(chat_id=message.chat.id, action="typing")
         
+        if redis_state["data"].get("retry"):
+            try:
+                feedback = await trainer_feedback.check_retry(training, user_answer, learning_lang, lang)
+            except Exception:
+                logger.exception("Retry check failed")
+                await message.answer(get_text(lang, "translation_error"))
+                return
+            await message.answer(feedback)
+            await redis_service.clear_user_state(message.from_user.id)
+            return
+        
         # Check translation with quality assessment
         try:
             is_correct, correct_translation, explanation, quality_percentage = await translation_service.check_translation(
@@ -764,14 +778,10 @@ async def check_training_answer(message: Message, state: FSMContext):
                 learning_lang,
                 lang
             )
-        except Exception as e:
-            import logging
-            import traceback
-            logging.getLogger(__name__).error(f"Error checking translation for user {message.from_user.id}: {e}")
-            logging.getLogger(__name__).error(f"Traceback: {traceback.format_exc()}")
-            logging.getLogger(__name__).error(f"Training data: sentence='{training.get('sentence')}', user_answer='{user_answer}', learning_lang={learning_lang}, lang={lang}")
+        except Exception:
+            # Keep the task open so the same answer can be sent again.
+            logger.exception("Answer check failed")
             await message.answer(get_text(lang, "translation_error"))
-            await redis_service.clear_user_state(message.from_user.id)
             return
         
         # Update training session with quality
@@ -781,7 +791,8 @@ async def check_training_answer(message: Message, state: FSMContext):
             user_answer,
             is_correct,
             explanation,
-            quality_percentage
+            quality_percentage,
+            correct_translation,
         )
         
         # Update daily stats with penalties context
@@ -821,16 +832,9 @@ async def check_training_answer(message: Message, state: FSMContext):
         feedback_parts = []
         
         # Send feedback with quality percentage
-        if is_correct:
-            feedback_parts.append(get_text(lang, "correct_answer_with_quality", quality=quality_percentage))
-        else:
-            feedback_parts.append(get_text(
-                lang,
-                "incorrect_answer",
-                explanation=explanation or "",
-                quality=quality_percentage,
-                correct=correct_translation or ""
-            ))
+        feedback_parts.append(trainer_feedback.answer_text(
+            lang, is_correct, quality_percentage, correct_translation, explanation
+        ))
         
         # Add streak message if active
         if streak_days > 1:
@@ -841,15 +845,11 @@ async def check_training_answer(message: Message, state: FSMContext):
             milestone_key = f"streak_milestone_{milestone}"
             feedback_parts.append(get_text(lang, milestone_key))
         
-        # Add perfect day message if 100%
-        if quality_percentage == 100:
+        if quality_percentage == 100 and await mongo_service.is_perfect_day(user.id):
             feedback_parts.append(get_text(lang, "perfect_day"))
         
-        # Add encouragement after mistake
-        if not is_correct and quality_percentage < 70:
-            feedback_parts.append(get_text(lang, "encouragement_after_mistake"))
-        
-        await message.answer("\n\n".join(feedback_parts))
+        keyboard = None if is_correct else get_retry_keyboard(lang, "daily", training_id_str)
+        await message.answer("\n\n".join(feedback_parts), reply_markup=keyboard)
         
         # Clear training state
         await redis_service.clear_user_state(message.from_user.id)

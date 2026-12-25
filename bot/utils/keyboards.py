@@ -406,6 +406,16 @@ def get_express_task_keyboard(lang: str, training_id: str) -> InlineKeyboardMark
     return builder.as_markup()
 
 
+def get_retry_keyboard(lang: str, kind: str, training_id: str) -> InlineKeyboardMarkup:
+    """One more try after a mistake. kind: "express" or "daily"."""
+    builder = InlineKeyboardBuilder()
+    builder.button(text=get_text(lang, "btn_retry"), callback_data=f"retry_{kind}_{training_id}")
+    if kind == "express":
+        builder.button(text=get_text(lang, "btn_get_next_sentence"), callback_data="express_next")
+    builder.adjust(1)
+    return builder.as_markup()
+
+
 def get_express_next_keyboard(lang: str) -> InlineKeyboardMarkup:
     """Keyboard for getting next express training task"""
     builder = InlineKeyboardBuilder()

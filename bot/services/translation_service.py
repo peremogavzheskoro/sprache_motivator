@@ -247,7 +247,7 @@ Provide only the sentence without any explanations."""
 "errors": only real mistakes, most important first, at most 3. Group mistakes of the same kind into one item.
 - wrong: the exact fragment the learner wrote (empty string if something is missing)
 - right: the corrected fragment, exactly as it appears in "corrected"
-- rule: ONE short sentence in {explain_in}, up to 15 words, that says WHY: name the rule and what triggers it in this sentence. Simple words, no praise, never just "must be X".
+- rule: ONE short sentence in {explain_in}, up to 15 words, that says WHY: name the rule and what triggers it in this sentence. Simple words, no praise, never just "must be X". Write it in {explain_in} even though the sentence is {target}; name a case in {explain_in} with the {target} term in brackets.
 Look at verb form and agreement, verb position, case after the verb or preposition, article and gender, noun capitals, missing or changed meaning.
 
 These are NOT mistakes: synonyms, another correct word order or tense with the same meaning, another spelling of a name, ae/oe/ue/ss for ä/ö/ü/ß, a missing full stop at the end.
@@ -264,7 +264,12 @@ If nothing is wrong, return an empty list.
                 )},
             ],
             response_format=CHECK_FORMAT,
-            **chat_params(settings.AI_CHECK_MODEL, max_tokens=700, temperature=0.1),
+            **chat_params(
+                settings.AI_CHECK_MODEL,
+                max_tokens=1500,  # thinking counts too
+                temperature=0.1,
+                effort=settings.AI_CHECK_REASONING_EFFORT,
+            ),
         )
         # A cut-off or refused reply fails here; the trainers then ask to send the answer again.
         data = json.loads(response.choices[0].message.content or "")
@@ -274,8 +279,11 @@ If nothing is wrong, return an empty list.
         if same_answer(user_translation, corrected):
             errors = []  # nothing was changed, so there is nothing to explain
         elif expected_lang == "de":
-            missed = _missed_capitals(user_translation, corrected, errors)
+            # All forgotten capitals go into one item, whether or not the model listed them.
+            others = [e for e in errors if e["wrong"].lower() != e["right"].lower()]
+            missed = _missed_capitals(user_translation, corrected, others)
             if missed:
+                errors = [e for e in errors if e in others or not set(re.findall(r"\w+", e["right"])) & set(missed)]
                 errors.append({
                     "wrong": ", ".join(word.lower() for word in missed),
                     "right": ", ".join(missed),

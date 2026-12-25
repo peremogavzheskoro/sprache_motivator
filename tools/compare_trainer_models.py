@@ -69,7 +69,7 @@ async def run_model(name: str, parallel: int) -> dict:
 
     model, _, effort = name.partition(":")
     settings.AI_CHECK_MODEL = model
-    settings.AI_REASONING_EFFORT = effort or "none"
+    settings.AI_CHECK_REASONING_EFFORT = effort or "none"
     if model not in usage_tracker.MODEL_PRICES:
         print(f"No price for {model} in usage_tracker.MODEL_PRICES: its cost is counted as gpt-4o.")
     service, costs, gate = TranslationService(), [], asyncio.Semaphore(parallel)
@@ -86,21 +86,33 @@ async def run_model(name: str, parallel: int) -> dict:
             try:
                 ok, corrected, why, quality = await service.check_translation(original, answer, "de", lang)
             except Exception as exc:
-                return {"case": case, "passed": False, "seconds": time.perf_counter() - started, "text": f"ERROR {type(exc).__name__}: {str(exc)[:200]}", "error": True}
+                return {"case": case, "passed": False, "foreign": False, "seconds": time.perf_counter() - started, "text": f"ERROR {type(exc).__name__}: {str(exc)[:200]}", "error": True}
         passed = ok if not must else not ok and all(part in corrected for part in must)
-        return {"case": case, "passed": passed, "seconds": time.perf_counter() - started, "text": f"{quality}% · {corrected}\n\n{why}", "error": False}
+        rules = " ".join(why.split("\n")[1::3])
+        foreign = bool(rules) and len(re.findall("[а-яіїєґё]", rules.lower())) < len(re.findall("[a-zäöüß]", rules.lower()))
+        return {"case": case, "passed": passed, "foreign": foreign, "seconds": time.perf_counter() - started, "text": f"{quality}% · {corrected}\n\n{why}", "error": False}
 
     return {"name": name, "rows": await asyncio.gather(*map(one, CASES)), "costs": costs}
 
 
+async def sample_sentences(count: int) -> str:
+    """Sentences the trainers would send, with the model used for generation."""
+    from bot.services.translation_service import TranslationService
+
+    service = TranslationService()
+    plan = [(level, lang) for level in ("A2", "B1") for lang in ("uk", "ru")] * count
+    texts = await asyncio.gather(*(service.generate_sentence(level, "de", lang) for level, lang in plan[:count]))
+    return "\n## Приклади речень\n\n" + "\n".join(f"- {level}: {text}" for (level, _), text in zip(plan, texts)) + "\n"
+
+
 def report(results: list) -> str:
-    out = ["# Порівняння моделей", "", "| Модель | Правильні прийняв | Помилки знайшов | Збої | ¢ за перевірку | Медіана, с | Найдовша, с |", "|---|---|---|---|---|---|---|"]
+    out = ["# Порівняння моделей", "", "| Модель | Правильні прийняв | Помилки знайшов | Не тією мовою | Збої | ¢ за перевірку | Медіана, с | Найдовша, с |", "|---|---|---|---|---|---|---|---|"]
     for r in results:
         good = [x for x in r["rows"] if not x["case"][3]]
         bad = [x for x in r["rows"] if x["case"][3]]
         seconds = [x["seconds"] for x in r["rows"]]
         cost = statistics.mean(r["costs"]) * 100 if r["costs"] else 0
-        out.append(f"| {r['name']} | {sum(x['passed'] for x in good)}/{len(good)} | {sum(x['passed'] for x in bad)}/{len(bad)} | {sum(x['error'] for x in r['rows'])} | {cost:.3f} | {statistics.median(seconds):.1f} | {max(seconds):.1f} |")
+        out.append(f"| {r['name']} | {sum(x['passed'] for x in good)}/{len(good)} | {sum(x['passed'] for x in bad)}/{len(bad)} | {sum(x['foreign'] for x in r['rows'])} | {sum(x['error'] for x in r['rows'])} | {cost:.3f} | {statistics.median(seconds):.1f} | {max(seconds):.1f} |")
     for index, case in enumerate(CASES):
         out += ["", f"## {index + 1}. {case[1]}", f"Відповідь: **{case[2]}**"]
         for r in results:
@@ -114,6 +126,7 @@ async def main() -> None:
     parser.add_argument("models", nargs="*", default=["gpt-4o", "gpt-6-luna", "gpt-6-luna:low"])
     parser.add_argument("--env")
     parser.add_argument("--parallel", type=int, default=4)
+    parser.add_argument("--sentences", type=int, default=0, help="also generate this many sentences")
     args = parser.parse_args()
     key = read_key(args.env)
     if not key or key.startswith("your_"):
@@ -122,6 +135,8 @@ async def main() -> None:
     os.chdir(ROOT)
     results = [await run_model(name, args.parallel) for name in args.models]
     text = report(results)
+    if args.sentences:
+        text += await sample_sentences(args.sentences)
     Path("trainer_models_report.md").write_text(text, encoding="utf-8")
     print(text.split("\n## ")[0])
 

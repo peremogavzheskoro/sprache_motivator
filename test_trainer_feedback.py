@@ -231,3 +231,14 @@ def test_failed_check_keeps_the_task_open(chat, monkeypatch, kind):
 def test_popup_texts_fit_telegram_limit(lang, key):
     from bot.locales.texts import get_text
     assert get_text(lang, key) != key and len(get_text(lang, key)) <= 200
+
+
+def test_capitals_split_by_the_model_become_one_item(monkeypatch):
+    service, _ = _service(monkeypatch, {
+        "corrected": "Meine Schwester hat ein neues Kleid.", "quality": 85,
+        "errors": [{"wrong": "meine schwester", "right": "Meine Schwester", "rule": "a"},
+                   {"wrong": "Neues", "right": "neues", "rule": "b"}],
+    })
+    explanation = _check(service, "meine schwester hat ein Neues kleid.")[2]
+    assert explanation.startswith("1. Neues → neues\nb")
+    assert "2. meine, schwester, kleid → Meine, Schwester, Kleid" in explanation and "3." not in explanation

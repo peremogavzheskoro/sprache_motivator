@@ -12,8 +12,10 @@ class Settings(BaseSettings):
     # Sentences, translations and word explanations / checking of learner answers.
     AI_MODEL: str = "gpt-6-luna"
     AI_CHECK_MODEL: str = "gpt-6-luna"
-    # Models newer than gpt-4 only. Thinking is billed as output and slows the reply.
+    # Models newer than gpt-4 only. Thinking is billed as output and slows the reply,
+    # but checking with "low" finds more mistakes (tools/compare_trainer_models.py).
     AI_REASONING_EFFORT: str = "none"
+    AI_CHECK_REASONING_EFFORT: str = "low"
     
     # MongoDB (required)
     # Example: mongodb+srv://user:pass@cluster/dbname

@@ -2,7 +2,7 @@
 from bot.config import settings
 
 
-def chat_params(model: str, max_tokens: int, temperature: float) -> dict:
+def chat_params(model: str, max_tokens: int, temperature: float, effort: str | None = None) -> dict:
     """Model-specific arguments for chat.completions.create.
 
     gpt-4* takes a temperature. Newer models think before answering unless told
@@ -13,5 +13,5 @@ def chat_params(model: str, max_tokens: int, temperature: float) -> dict:
     return {
         "model": model,
         "max_completion_tokens": max_tokens,
-        "reasoning_effort": settings.AI_REASONING_EFFORT,
+        "reasoning_effort": effort or settings.AI_REASONING_EFFORT,
     }
